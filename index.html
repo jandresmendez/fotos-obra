@@ -114,6 +114,18 @@ textarea{min-height:90px;resize:vertical}
  header .acts .btn span{display:none}
 }
 
+@media(max-width:600px){
+ header{padding:10px 14px;gap:8px}h1{font-size:22px}h1 small{font-size:12px;margin-top:2px}
+ .dsk{display:none}
+ .fbar{flex-wrap:nowrap;gap:6px}.fbar b{font-size:15px;white-space:nowrap}.fbar .nv{min-width:40px;padding:0 8px}.fbar #fPos{min-width:48px;font-size:13px}#fAdd{padding:0 12px;white-space:nowrap}
+ .strip{gap:8px;padding:2px 2px 6px}.th{width:86px}.th img{height:56px}.th span{font-size:11px;padding:2px 5px}
+ .rail{flex-wrap:wrap;overflow:visible;gap:6px}
+ .rail .tool{flex:1 1 calc(25% - 6px);width:auto;height:50px}
+ .rail .sw{flex:none;padding:4px 0 0 8px;gap:6px}.rail .sw:nth-of-type(1){flex:1 0 200px;justify-content:space-between;border-left:0;padding-left:0}
+ .rail .dot{width:28px;height:28px}.rail .wd{width:38px;height:34px}.rail .wd i{width:20px}
+ .under{gap:6px}.under .sp{display:none}.under #bPdf2{flex:1 1 100%;justify-content:center}
+ .empty{padding:24px 12px}
+}
 .tabs{display:flex;gap:2px;padding:0 max(3vw,14px);border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);position:sticky;top:0;z-index:5}
 .tab{flex:none;min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--mut);font-size:15px}
 .tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
@@ -129,7 +141,7 @@ textarea{min-height:90px;resize:vertical}
 .pstage canvas{position:absolute;inset:0;width:100%;height:100%;box-shadow:none;cursor:grab;touch-action:none}
 .pstage .empty{position:absolute;inset:0;margin:auto;display:grid;place-content:center;justify-items:center}
 .pzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px;justify-items:center}#pzPct{font-size:11px;font-weight:700;background:var(--card);border-radius:6px;padding:2px 4px;min-width:44px;text-align:center;box-shadow:0 1px 4px #0003}
-.ptools .tool.act{border-style:dashed}.ptools .tool:disabled{opacity:.4}
+.ptools .tool.act{background:light-dark(#f0eee9,#262825)}#pDel{color:light-dark(#c2361a,#ff7a55)}.ptools .tool:disabled{opacity:.4}
 .pzoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
 .phint{position:absolute;left:10px;right:10px;bottom:10px;font-size:13px;color:#fff;background:#000a;padding:6px 10px;border-radius:8px;pointer-events:none;width:fit-content;max-width:calc(100% - 20px)}
 .phint:empty{display:none}
@@ -192,16 +204,16 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 .tot th:first-child,.tot td:first-child{text-align:left}
 .tot th{font-size:13px;color:var(--mut);font-weight:600}
 .scroll{overflow-x:auto}
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}.phint{font-size:12px;padding:5px 8px}}
 </style>
 </head>
 <body>
 <header>
  <h1>ArqNotes<small>Registro fotográfico y levantamiento · informe en PDF</small></h1>
  <div class="acts">
-  <button class="btn pri" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button>
-  <button class="btn" id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Galería</span></button>
-  <button class="btn" id="bPdf" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Informe PDF</span></button>
+  <button class="btn pri" id="bCam" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button>
+  <button class="btn" id="bGal" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Galería</span></button>
+  <button class="btn" id="bPdf" disabled hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Informe PDF</span></button>
   <button class="btn" id="bInst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span>Instalar app</span></button>
  </div>
  <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
@@ -215,7 +227,7 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 <div class="pane" id="tLev">
 <main>
  <section>
-  <div class="fbar"><b id="fCount">Fotos (0)</b><span class="sp"></span><button class="btn nv" id="fPrev" aria-label="Foto anterior">◀</button><span id="fPos" class="meta">—</span><button class="btn nv" id="fNext" aria-label="Foto siguiente">▶</button><button class="btn pri" id="fAdd">+ Añadir fotos</button></div>
+  <div class="fbar"><b id="fCount">Fotos (0)</b><span class="sp"></span><button class="btn nv" id="fPrev" aria-label="Foto anterior">◀</button><span id="fPos" class="meta">—</span><button class="btn nv" id="fNext" aria-label="Foto siguiente">▶</button><button class="btn pri" id="fAdd">+ Añadir<span class="dsk"> fotos</span></button></div>
   <div class="strip" id="strip" aria-label="Fotos tomadas"></div>
   <div class="work">
    <div class="rail" id="rail"></div>
@@ -224,8 +236,8 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
      <div class="empty" id="empty">
       <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4"><path d="M14 30h16l6-9h24l6 9h16v46H14z"/><circle cx="48" cy="52" r="14"/><path d="M62 72l18-18" stroke-width="5"/><circle cx="72" cy="38" r="3" fill="currentColor"/></svg>
       <h2>Empieza con una foto</h2>
-      <p>En el celular, «Tomar foto» abre la cámara. También puedes elegir fotos de la galería o arrastrarlas aquí.</p>
-      <button class="btn pri" id="bCam2">Tomar foto</button>
+      <p>Toma una foto con la cámara o elige varias de la galería. Puedes añadir más fotos cuando quieras con «+ Añadir».</p>
+      <div class="acts" style="justify-content:center"><button class="btn pri" id="bCam2">Tomar foto</button><button class="btn" id="bGal2">Elegir de la galería</button></div>
      </div>
      <canvas id="cv" hidden></canvas>
     </div>
@@ -287,6 +299,7 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
   <h3 class="sub">Señales y cotas en este plano</h3>
   <p class="meta" id="pmEmpty">Todavía no hay señales ni cotas. Usa «Foto», «Nota» o «Cota» y toca el plano.</p>
   <ul class="mlist" id="pmList"></ul>
+  <button class="btn pri" id="bPdf3" disabled style="justify-content:center;margin-top:6px">Generar informe PDF</button>
  </div>
 </div>
 
@@ -398,7 +411,7 @@ async function addFiles(files){
  strip();
 }
 $('bCam').onclick=$('bCam2').onclick=()=>$('fCam').click();
-$('bGal').onclick=()=>$('fGal').click();
+$('bGal').onclick=$('bGal2').onclick=()=>$('fGal').click();
 $('fCam').onchange=$('fGal').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
 $('stage').addEventListener('dragover',e=>e.preventDefault());
 $('stage').addEventListener('drop',e=>{e.preventDefault();addFiles([...e.dataTransfer.files])});
@@ -736,7 +749,7 @@ let instEv=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInst').hidden=false});
 window.addEventListener('appinstalled',()=>{$('bInst').hidden=true;toast('ArqNotes instalada')});
 $('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true};
-$('bPdf2').onclick=()=>$('bPdf').click();
+$('bPdf2').onclick=$('bPdf3').onclick=()=>$('bPdf').click();
 /* ---------- motor de cálculo de porcelanato ---------- */
 const KERF=0.003; // 3 mm de corte de disco
 function shoelace(p){let a=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return a/2}
@@ -840,7 +853,7 @@ async function loadExt(){
  ambs=(await dbAll('am')).sort((a,b)=>a.created-b.created);
  plFill();plSel(plans[plans.length-1]||null);mRender();updPdfBtn();planInfo();await muLoad();await dcLoad();
 }
-function updPdfBtn(){const has=photos.length||plans.length;$('bPdf').disabled=$('bPdf2').disabled=!has}
+function updPdfBtn(){const has=photos.length||plans.length;$('bPdf').disabled=$('bPdf2').disabled=$('bPdf3').disabled=!has}
 
 /* ================= PLANOS ================= */
 let plans=[],plan=null,ptool='move',PV={s:1,tx:0,ty:0},scaleTmp=null,trace=null,dragM=null;
