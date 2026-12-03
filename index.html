@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fotos de obra</title>
+<title>ArqNotes</title>
 <meta name="theme-color" content="#ff5a1f">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
@@ -92,11 +92,12 @@ textarea{min-height:90px;resize:vertical}
 </head>
 <body>
 <header>
- <h1>Fotos de obra anotadas<small>Toma la foto, márcala y escribe tus apuntes encima</small></h1>
+ <h1>ArqNotes<small>Fotos de obra con dibujos y apuntes · informe en PDF</small></h1>
  <div class="acts">
   <button class="btn pri" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button>
   <button class="btn" id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Galería</span></button>
-  <button class="btn" id="bZip" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span>Descargar todas</span></button>
+  <button class="btn" id="bPdf" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg><span>Informe PDF</span></button>
+  <button class="btn" id="bInst" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11m-5-5 5 5 5-5M4 20h16"/></svg><span>Instalar app</span></button>
  </div>
  <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
  <input type="file" id="fGal" accept="image/*" multiple hidden>
@@ -121,9 +122,7 @@ textarea{min-height:90px;resize:vertical}
      <button class="btn" id="bRedo" disabled>Rehacer</button>
      <button class="btn" id="bDel" disabled>Eliminar foto</button>
      <span class="sp"></span>
-     <button class="btn" id="bCopy" disabled>Copiar notas</button>
-     <button class="btn" id="bShare" disabled hidden>Compartir</button>
-     <button class="btn pri" id="bSave" disabled>Guardar imagen</button>
+     <button class="btn pri" id="bPdf2" disabled>Generar informe PDF</button>
     </div>
    </div>
   </div>
@@ -146,7 +145,6 @@ textarea{min-height:90px;resize:vertical}
   <label>Notas de los puntos numerados</label>
   <ul class="pins" id="pins"></ul>
   <p class="hint" id="pinHint">Usa la herramienta «Punto» para numerar detalles en la foto; aquí aparece una casilla por cada número.</p>
-  <label><input type="checkbox" id="nBand" checked style="width:auto;min-height:0;margin-right:6px">Incluir los apuntes al pie de la imagen guardada</label>
  </aside>
 </main>
 
@@ -227,19 +225,18 @@ function select(p){
  cur=p;redo=[];
  $('empty').hidden=!!p;cv.hidden=!p;
  ['nTit','nUbi','nCat','nObs'].forEach(id=>$(id).disabled=!p);
- ['bDel','bCopy','bSave','bShare'].forEach(id=>$(id).disabled=!p);
- $('bZip').disabled=!photos.length;
- if(p){$('nTit').value=p.meta.tit;$('nUbi').value=p.meta.ubi;$('nCat').value=p.meta.cat;$('nObs').value=p.meta.obs;$('nBand').checked=p.band!==false;$('mDate').textContent='Tomada: '+fmt(p.created)}
+ ['bDel'].forEach(id=>$(id).disabled=!p);
+ $('bPdf').disabled=$('bPdf2').disabled=!photos.length;
+ if(p){$('nTit').value=p.meta.tit;$('nUbi').value=p.meta.ubi;$('nCat').value=p.meta.cat;$('nObs').value=p.meta.obs;$('mDate').textContent='Tomada: '+fmt(p.created)}
  else{['nTit','nUbi','nObs'].forEach(id=>$(id).value='');$('mDate').textContent='Sin foto seleccionada'}
  fit();pins();strip();btns();
 }
 function strip(){
  $('strip').innerHTML=photos.map((p,i)=>`<button class="th" data-i="${i}" aria-current="${p===cur}"><img src="${p.url}" alt=""><span>${esc(p.meta.tit||'Foto '+(i+1))}</span></button>`).join('');
- $('bZip').disabled=!photos.length;
+ $('bPdf').disabled=$('bPdf2').disabled=!photos.length;
 }
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.th');if(b)select(photos[+b.dataset.i])});
 [['nTit','tit'],['nUbi','ubi'],['nCat','cat'],['nObs','obs']].forEach(([id,k])=>$(id).addEventListener('input',()=>{if(!cur)return;cur.meta[k]=$(id).value;touch();if(k==='tit')strip()}));
-$('nBand').onchange=()=>{if(cur){cur.band=$('nBand').checked;touch()}};
 function pins(){
  const ps=cur?cur.ops.filter(o=>o.t==='pin'):[];
  $('pinHint').hidden=ps.length>0;
@@ -347,61 +344,138 @@ function notesText(p,i){
  p.ops.filter(o=>o.t==='pin').forEach(o=>L.push(`  ${o.n}. ${p.pinNotes[o.n]||'—'}`));
  return L.join('\n');
 }
-function wrap(g,text,maxW){const out=[];for(const para of text.split('\n')){let line='';for(const w of para.split(' ')){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)}return out}
-async function render(p,i){
- const c=document.createElement('canvas'),g=c.getContext('2d');const W=p.w,fs=Math.max(16,W/55),pad=fs*1.2;
- let lines=[];
- if(p.band!==false){g.font=`400 ${fs}px Roboto,system-ui,sans-serif`;lines=wrap(g,notesText(p,i),W-pad*2)}
- const bandH=lines.length?lines.length*fs*1.4+pad*2:0;
- c.width=W;c.height=p.h+bandH;paint(g,p,null);
- if(bandH){g.fillStyle='#fbfaf7';g.fillRect(0,p.h,W,bandH);g.fillStyle='#ff5a1f';g.fillRect(0,p.h,W,fs*.3);
-  g.fillStyle='#1b1d1a';g.textBaseline='top';
-  lines.forEach((ln,k)=>{g.font=`${k===0?800:400} ${k===0?fs*1.15:fs}px Roboto,system-ui,sans-serif`;g.fillText(ln,pad,p.h+pad+k*fs*1.4)})}
- return new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+/* ---------- informe PDF (se genera en el teléfono, sin internet) ---------- */
+function renderImg(p,maxSide){
+ const k=Math.min(1,maxSide/Math.max(p.w,p.h)),c=document.createElement('canvas'),g=c.getContext('2d');
+ c.width=Math.round(p.w*k);c.height=Math.round(p.h*k);g.scale(k,k);paint(g,p,null);
+ return new Promise(r=>c.toBlob(b=>r({blob:b,w:c.width,h:c.height}),'image/jpeg',.85));
 }
-const fname=(p,i)=>{const d=new Date(p.created),z=n=>String(n).padStart(2,'0');
- const base=(p.meta.tit||'Foto '+(i+1)).normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'_').slice(0,40)||'Foto';
- return `${z(i+1)}_${base}_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+function tw(s,size,bold){let w=0;for(const ch of String(s)){const b=ch.normalize('NFD').charCodeAt(0);w+=(b>=32&&b<=126)?HW[b-32]:(ch==='—'?1000:556)}return w*size/1000*(bold?1.08:1)}
+function wrapT(s,size,maxW,bold){const out=[];for(const para of String(s).split('\n')){let line='';for(const w of para.split(/\s+/)){if(!w)continue;const t=line?line+' '+w:w;if(tw(t,size,bold)>maxW&&line){out.push(line);line=w}else line=t;
+  while(tw(line,size,bold)>maxW&&line.length>1){let k=line.length;while(k>1&&tw(line.slice(0,k),size,bold)>maxW)k--;out.push(line.slice(0,k));line=line.slice(k)}}out.push(line)}return out}
+function cut(s,size,maxW,bold){s=String(s);if(tw(s,size,bold)<=maxW)return s;while(s.length>1&&tw(s+'…',size,bold)>maxW)s=s.slice(0,-1);return s+'…'}
+const WIN={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151};
+function pstr(s){let o='';for(const ch of String(s)){let c=ch.codePointAt(0);if(c>255||(c>=128&&c<160))c=WIN[ch]||63;
+ if(c===40||c===41||c===92)o+='\\'+String.fromCharCode(c);else if(c<32)o+=' ';else o+=String.fromCharCode(c)}return'('+o+')'}
+const latin=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
+function writePdf(pages,info){
+ const parts=[],off=[];let len=0,next=5;const push=x=>{const b=typeof x==='string'?latin(x):x;parts.push(b);len+=b.length};
+ pages.forEach(pg=>{pg.id=next++;pg.cid=next++;pg.imgs.forEach(im=>im.id=next++)});
+ const infoId=next++;
+ push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+ const obj=(id,body)=>{off[id]=len;push(id+' 0 obj\n'+body+'\nendobj\n')};
+ const stream=(id,dict,bytes)=>{off[id]=len;push(id+' 0 obj\n<< '+dict+' /Length '+bytes.length+' >>\nstream\n');push(bytes);push('\nendstream\nendobj\n')};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Kids ['+pages.map(p=>p.id+' 0 R').join(' ')+'] /Count '+pages.length+' >>');
+ obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+ obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ for(const pg of pages){
+  const xo=pg.imgs.length?' /XObject << '+pg.imgs.map(im=>'/'+im.name+' '+im.id+' 0 R').join(' ')+' >>':'';
+  obj(pg.id,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>'+xo+' >> /Contents '+pg.cid+' 0 R >>');
+  stream(pg.cid,'',latin(pg.ops.join('\n')));
+  for(const im of pg.imgs)stream(im.id,'/Type /XObject /Subtype /Image /Width '+im.w+' /Height '+im.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',im.bytes);
+ }
+ obj(infoId,'<< /Title '+pstr(info.title)+' /Author '+pstr(info.author)+' /Creator (ArqNotes) /Producer (ArqNotes) >>');
+ const xref=len;let x='xref\n0 '+next+'\n0000000000 65535 f \n';
+ for(let i=1;i<next;i++)x+=String(off[i]).padStart(10,'0')+' 00000 n \n';
+ push(x+'trailer\n<< /Size '+next+' /Root 1 0 R /Info '+infoId+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function buildReport(inf){
+ const PW=595.28,PH=841.89,M=42,CW=PW-2*M,INK='0.11 0.11 0.1 rg',GRAY='0.42 0.43 0.41 rg',ORG='1 0.353 0.122 rg';
+ const pages=[];let pg,y;
+ const T=(x,yy,s,size,bold,col)=>pg.ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+(col||INK)+' '+x.toFixed(2)+' '+yy.toFixed(2)+' Td '+pstr(s)+' Tj ET');
+ const R=(x,yy,w,h,col)=>pg.ops.push((col||ORG)+' '+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f');
+ const L=(x1,y1,x2,y2,g)=>pg.ops.push((g||'0.8')+' G 0.6 w '+x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S');
+ const newPage=(cover)=>{pg={ops:[],imgs:[]};pages.push(pg);
+  if(!cover){T(M,PH-30,'ArqNotes · Informe fotográfico',8,true,GRAY);const pr=cut(inf.proy||'',8,CW-160);T(PW-M-tw(pr,8),PH-30,pr,8,false,GRAY);R(M,PH-37,CW,1.2)}
+  y=PH-M-30};
+ const need=h=>{if(y-h<M+24)newPage()};
+ const para=(s,size,bold,indent,col)=>{for(const ln of wrapT(s,size,CW-(indent||0),bold)){need(size*1.35);T(M+(indent||0),y,ln,size,bold,col);y-=size*1.38}};
+ const row=(lab,val)=>{const lw=110,ls=wrapT(val||'—',10,CW-lw);need(14);T(M,y,lab,9,true,GRAY);
+  ls.forEach((ln,k)=>{if(k)need(13.5);T(M+lw,y,ln,10);y-=13.5});y-=2};
+ const today=new Date().toLocaleDateString('es-EC',{day:'2-digit',month:'long',year:'numeric'});
+ /* portada */
+ newPage(true);
+ R(0,PH-170,PW,170);
+ T(M,PH-58,'ArqNotes',12,true,'1 1 1 rg');
+ T(M,PH-104,'Informe fotográfico',30,true,'1 1 1 rg');
+ const sub=cut(inf.proy||'Registro de obra',14,CW);T(M,PH-134,sub,14,false,'1 1 1 rg');
+ y=PH-210;
+ row('Proyecto / obra',inf.proy);row('Ubicación de la obra',inf.lug);row('Elaborado por',inf.aut);
+ row('Fecha de emisión',today);row('Fotografías',String(photos.length));
+ if(inf.not){y-=4;need(30);T(M,y,'Notas generales',11,true);y-=16;para(inf.not,10)}
+ y-=12;need(40);T(M,y,'Índice de fotografías',13,true);y-=8;R(M,y,CW,1.2);y-=16;
+ const cols=[[M,'N.º',26],[M+30,'Título',190],[M+226,'Tipo de hallazgo',120],[M+352,'Ubicación',104],[M+462,'Fecha',49]];
+ const head=()=>{cols.forEach(([x,t])=>T(x,y,t,8,true,GRAY));y-=6;L(M,y,M+CW,y);y-=12};head();
+ photos.forEach((p,i)=>{if(y<M+30){newPage();head()}
+  const d=new Date(p.created),ds=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2);
+  const v=[String(i+1),p.meta.tit||'Foto '+(i+1),p.meta.cat,p.meta.ubi||'—',ds];
+  cols.forEach(([x,,w],k)=>T(x,y,cut(v[k],9,w-4),9,k===1));y-=5;L(M,y,M+CW,y,'0.88');y-=12});
+ /* una página por foto */
+ for(let i=0;i<photos.length;i++){
+  const p=photos[i];newPage();
+  for(const ln of wrapT('Foto '+(i+1)+'. '+(p.meta.tit||'Sin título'),15,CW,true)){T(M,y,ln,15,true);y-=19}
+  y-=4;
+  const im=await renderImg(p,1800),bytes=new Uint8Array(await im.blob.arrayBuffer());
+  const s=Math.min(CW/im.w,400/im.h),w=im.w*s,h=im.h*s,x=M+(CW-w)/2;
+  const name='Im'+i;pg.imgs.push({name,bytes,w:im.w,h:im.h});
+  pg.ops.push('q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+x.toFixed(2)+' '+(y-h).toFixed(2)+' cm /'+name+' Do Q');
+  pg.ops.push('0.75 G 0.6 w '+x.toFixed(2)+' '+(y-h).toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re S');
+  y-=h+20;
+  row('Fecha y hora',fmt(p.created));row('Ubicación',p.meta.ubi);row('Tipo de hallazgo',p.meta.cat);
+  if(p.meta.obs){y-=4;need(30);T(M,y,'Observaciones',11,true);y-=15;para(p.meta.obs,10)}
+  const pins=p.ops.filter(o=>o.t==='pin');
+  if(pins.length){y-=6;need(30);T(M,y,'Puntos señalados en la foto',11,true);y-=15;
+   for(const o of pins){const ls=wrapT(p.pinNotes[o.n]||'—',10,CW-24);need(14);T(M,y,o.n+'.',10,true,ORG);
+    ls.forEach((ln,k)=>{if(k)need(13.5);T(M+24,y,ln,10);y-=13.5});y-=3}}
+ }
+ /* firma */
+ if(inf.aut){need(90);y-=50;L(M,y,M+200,y,'0.3');y-=14;T(M,y,inf.aut,10,true);y-=13;T(M,y,'Elaborado por',9,false,GRAY)}
+ /* pie de página */
+ pages.forEach((p,k)=>{pg=p;L(M,M,PW-M,M,'0.85');T(M,M-13,'Generado con ArqNotes · '+today,7.5,false,GRAY);const t='Página '+(k+1)+' de '+pages.length;T(PW-M-tw(t,7.5),M-13,t,7.5,false,GRAY)});
+ return {blob:writePdf(pages,{title:'Informe fotográfico'+(inf.proy?' - '+inf.proy:''),author:inf.aut||''}),n:pages.length};
+}
+const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'_').slice(0,40);
 function offer(blob,name){
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Guardado en Descargas: '+name);
 }
-$('bSave').onclick=async()=>{if(!cur)return;const i=photos.indexOf(cur);offer(await render(cur,i),fname(cur,i)+'.jpg')};
-$('bCopy').onclick=async()=>{if(!cur)return;try{await navigator.clipboard.writeText(notesText(cur,photos.indexOf(cur)));toast('Apuntes copiados')}catch(e){toast('No se pudo copiar')}};
-/* Compartir (WhatsApp, correo, Drive…) con el menú de Android */
-const canShareFiles=!!(navigator.canShare&&navigator.canShare({files:[new File(['x'],'x.jpg',{type:'image/jpeg'})]}));
-$('bShare').hidden=!canShareFiles;
-$('bShare').onclick=async()=>{if(!cur)return;const i=photos.indexOf(cur);
- const f=new File([await render(cur,i)],fname(cur,i)+'.jpg',{type:'image/jpeg'});
- try{await navigator.share({files:[f],title:cur.meta.tit||'Foto de obra',text:notesText(cur,i)})}catch(e){}};
-/* ZIP propio (sin compresión, sin internet) */
-const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
-function makeZip(files){
- const enc=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date();
- const dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
- for(const f of files){
-  const nm=enc.encode(f.name),data=f.data,crc=crc32(data);
-  const h=new DataView(new ArrayBuffer(30));
-  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,dt,2],[12,dd,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,nm.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
-  const c=new DataView(new ArrayBuffer(46));
-  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,dt,2],[14,dd,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,nm.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,off,4]].forEach(([o,v,s])=>s===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
-  parts.push(h,nm,data);cen.push(c,nm);off+=30+nm.length+data.length;
- }
- const cs=cen.reduce((s,x)=>s+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
- [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,files.length,2],[10,files.length,2],[12,cs,4],[16,off,4],[20,0,2]].forEach(([o,v,s])=>s===4?e.setUint32(o,v,true):e.setUint16(o,v,true));
- return new Blob([...parts,...cen,e],{type:'application/zip'});
-}
-$('bZip').onclick=async()=>{
- if(!photos.length)return;$('bZip').disabled=true;toast('Preparando '+photos.length+' fotos…');
- try{const files=[];let txt='';
-  for(let i=0;i<photos.length;i++){files.push({name:fname(photos[i],i)+'.jpg',data:new Uint8Array(await (await render(photos[i],i)).arrayBuffer())});txt+=notesText(photos[i],i)+'\n\n'}
-  files.push({name:'Apuntes.txt',data:new TextEncoder().encode(txt)});
-  const d=new Date(),zz=n=>String(n).padStart(2,'0');
-  offer(makeZip(files),`Fotos_obra_${d.getFullYear()}-${zz(d.getMonth()+1)}-${zz(d.getDate())}.zip`);
- }catch(e){toast('No se pudo preparar el archivo')}
- $('bZip').disabled=!photos.length;
+let INF={proy:'',lug:'',aut:'',not:''};try{INF={...INF,...JSON.parse(localStorage.getItem('arqnotes-informe')||'{}')}}catch(e){}
+$('bPdf').onclick=()=>{
+ if(!photos.length){toast('Primero toma al menos una foto');return}
+ $('dlg').innerHTML=`<h3>Informe PDF</h3><p class="meta">Un solo documento con portada, índice y una página por cada una de las ${photos.length} fotos con sus apuntes.</p>
+ <label for="iP">Proyecto u obra</label><input id="iP" value="${esc(INF.proy)}" placeholder="Ej. Casa Modelo A, Green Park">
+ <label for="iL">Ubicación de la obra</label><input id="iL" value="${esc(INF.lug)}" placeholder="Ej. Cuenca, sector Challuabamba">
+ <label for="iA">Elaborado por</label><input id="iA" value="${esc(INF.aut)}" placeholder="Ej. Arq. Nombre Apellido">
+ <label for="iN">Notas generales (opcional)</label><textarea id="iN" placeholder="Objeto de la visita, condiciones, alcance…">${esc(INF.not)}</textarea>
+ <div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Generar PDF</button></div>`;
+ $('ov').classList.add('on');
+ $('aNo').onclick=()=>$('ov').classList.remove('on');
+ $('aOk').onclick=async()=>{
+  INF={proy:$('iP').value.trim(),lug:$('iL').value.trim(),aut:$('iA').value.trim(),not:$('iN').value.trim()};
+  try{localStorage.setItem('arqnotes-informe',JSON.stringify(INF))}catch(e){}
+  $('aOk').disabled=true;$('aOk').textContent='Generando…';
+  try{
+   const {blob,n}=await buildReport(INF),d=new Date(),z=x=>String(x).padStart(2,'0');
+   const name='ArqNotes_Informe_'+(slug(INF.proy)?slug(INF.proy)+'_':'')+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.pdf';
+   const file=new File([blob],name,{type:'application/pdf'});
+   const canSh=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+   $('dlg').innerHTML=`<h3>Informe listo</h3><p class="meta">${esc(name)}<br>${n} páginas · ${blob.size<1048576?Math.max(1,Math.round(blob.size/1024))+' KB':(blob.size/1048576).toFixed(1)+' MB'}</p>
+   <div class="acts"><button class="btn" id="aNo">Cerrar</button>${canSh?'<button class="btn" id="aSh">Compartir</button>':''}<button class="btn pri" id="aDl">Descargar PDF</button></div>`;
+   $('aNo').onclick=()=>$('ov').classList.remove('on');
+   $('aDl').onclick=()=>offer(blob,name);
+   if(canSh)$('aSh').onclick=async()=>{try{await navigator.share({files:[file],title:'Informe fotográfico'})}catch(e){}};
+  }catch(e){$('ov').classList.remove('on');toast('No se pudo generar el PDF')}
+ };
 };
+/* Botón Instalar app */
+let instEv=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInst').hidden=false});
+window.addEventListener('appinstalled',()=>{$('bInst').hidden=true;toast('ArqNotes instalada')});
+$('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true};
+$('bPdf2').onclick=()=>$('bPdf').click();
 /* Funcionar sin internet */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* Pedir al navegador que no borre las fotos guardadas */
