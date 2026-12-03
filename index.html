@@ -155,6 +155,20 @@ textarea{min-height:90px;resize:vertical}
 details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
 details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:grid;gap:6px}
 .dlg.wide{width:min(760px,100%)}
+.dctools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dctools input{flex:1 1 220px;margin:0}
+.dcl{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:8px}
+.dci{display:grid;grid-template-columns:auto 64px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.dck input{width:22px;height:22px;min-height:0}
+.dct{width:64px;height:64px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0;display:grid;place-items:center;overflow:hidden;color:var(--acc)}
+.dct img{max-width:100%;max-height:100%}.dct svg{width:30px;height:30px}
+.dcn{display:grid;gap:2px;min-width:0}.dcn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.dcn .meta{margin:0;font-size:13px}
+.dca{display:flex;gap:6px}
+@media(max-width:600px){.dci{grid-template-columns:auto 56px minmax(0,1fr)}.dct{width:56px;height:56px}.dca{grid-column:1/-1;justify-content:flex-end}}
+.dcv{position:fixed;inset:0;z-index:8;background:var(--bg);display:flex;flex-direction:column}.dcv[hidden]{display:none}
+.dcvh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;background:var(--card);border-bottom:1px solid var(--line)}
+.dcvh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:50vw}
+.dcvb{flex:1;overflow:auto;padding:8px;display:grid;gap:8px;justify-items:start;align-content:start}
+.dcpg{display:block;background:#fff;box-shadow:0 1px 4px #0004;max-width:none}
 .dlg h4{margin:16px 0 0;font-size:16px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
 .chks{display:grid;gap:4px;margin:8px 0}
@@ -168,12 +182,12 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 .tot th:first-child,.tot td:first-child{text-align:left}
 .tot th{font-size:13px;color:var(--mut);font-weight:600}
 .scroll{overflow-x:auto}
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}}
 </style>
 </head>
 <body>
 <header>
- <h1>ArqNotes<small>Levantamiento, planos, materiales y muebles · informe en PDF</small></h1>
+ <h1>ArqNotes<small>Levantamiento, registro fotográfico y planos · informe en PDF</small></h1>
  <div class="acts">
   <button class="btn pri" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button>
   <button class="btn" id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Galería</span></button>
@@ -186,9 +200,8 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 
 <nav class="tabs" role="tablist">
  <button class="tab" role="tab" data-tab="tLev" aria-selected="true">Levantamiento y notas</button>
- <button class="tab" role="tab" data-tab="tPla" aria-selected="false">Planos</button>
- <button class="tab" role="tab" data-tab="tMat" aria-selected="false">Materiales</button>
- <button class="tab" role="tab" data-tab="tMue" aria-selected="false">Muebles</button>
+ <button class="tab" role="tab" data-tab="tPla" aria-selected="false">Registro fotográfico y anotaciones</button>
+ <button class="tab" role="tab" data-tab="tDoc" aria-selected="false">Planos</button>
 </nav>
 <div class="pane" id="tLev">
 <main>
@@ -252,7 +265,7 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
    <div class="empty" id="pempty">
     <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4"><path d="M14 18h68v60H14z"/><path d="M14 46h30v32M44 18v18M60 46h22M60 46v14"/><circle cx="70" cy="30" r="6" fill="currentColor"/></svg>
     <h2>Sube un plano</h2>
-    <p>PDF o imagen. Luego pon señales de fotos y notas, calibra la escala y mide ambientes para calcular materiales.</p>
+    <p>PDF o imagen. Luego pon señales de fotos y notas sobre el plano; al tocar una señal se abre su foto con sus apuntes.</p>
     <button class="btn pri" id="plAdd2">Subir plano</button>
    </div>
    <div class="phint" id="phint"></div>
@@ -264,6 +277,21 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
   <p class="meta" id="pmEmpty">Todavía no hay señales. Usa «Foto» o «Nota» y toca el plano.</p>
   <ul class="mlist" id="pmList"></ul>
  </div>
+</div>
+
+<div class="pane" id="tDoc" hidden>
+ <div class="mat">
+  <div class="mhead"><div><h2>Planos del proyecto</h2><p class="meta">Guarda aquí todos los planos (PDF o imagen) para tenerlos a mano en obra, verlos sin internet y enviarlos por WhatsApp, correo u otra app.</p></div>
+   <div class="acts"><button class="btn pri" id="dcAdd">Subir planos</button></div></div>
+  <input type="file" id="fDoc" multiple hidden>
+  <div class="dctools" id="dcTools" hidden><input id="dcQ" type="search" placeholder="Buscar plano o proyecto" aria-label="Buscar"><button class="btn" id="dcClear" hidden>Quitar selección</button><button class="btn pri" id="dcShareSel" disabled>Compartir seleccionados</button></div>
+  <div class="empty card" id="dcEmpty"><h2>Sin planos todavía</h2><p>Sube uno o varios planos a la vez. Puedes agruparlos por proyecto.</p><div class="acts" style="justify-content:center"><button class="btn pri" id="dcAdd2">Subir planos</button></div></div>
+  <div id="dcList"></div>
+ </div>
+</div>
+<div class="dcv" id="dcv" hidden>
+ <div class="dcvh"><button class="btn" id="dcvX">← Volver</button><b id="dcvT"></b><span class="sp"></span><button class="btn" id="dcvOut" aria-label="Alejar">−</button><span id="dcvZ" class="meta">100 %</span><button class="btn" id="dcvIn" aria-label="Acercar">+</button><button class="btn" id="dcvDl">Descargar</button><button class="btn pri" id="dcvSh">Compartir</button></div>
+ <div class="dcvb" id="dcvB"></div>
 </div>
 
 <div class="pane" id="tMat" hidden>
@@ -329,7 +357,7 @@ function mark(sel,b){document.querySelectorAll('#rail '+sel).forEach(x=>x.setAtt
 
 /* ---------- almacenamiento local (IndexedDB) ---------- */
 let idb=null;
-try{const rq=indexedDB.open('fotonotas',3);rq.onupgradeneeded=()=>{const d=rq.result;for(const n of ['p','pl','am','mu'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};
+try{const rq=indexedDB.open('fotonotas',4);rq.onupgradeneeded=()=>{const d=rq.result;for(const n of ['p','pl','am','mu','dc'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};
  rq.onsuccess=()=>{idb=rq.result;loadAll();loadExt()};rq.onerror=()=>{}}catch(e){}
 function store(p){if(!idb)return;try{const {img,url,...rec}=p;idb.transaction('p','readwrite').objectStore('p').put(rec)}catch(e){}}
 function unstore(id){if(!idb)return;try{idb.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
@@ -649,11 +677,11 @@ function offer(blob,name){
 }
 let INF={proy:'',lug:'',aut:'',not:''};try{INF={...INF,...JSON.parse(localStorage.getItem('arqnotes-informe')||'{}')}}catch(e){}
 $('bPdf').onclick=()=>{
- if(!photos.length&&!plans.length&&!ambs.length){toast('Primero agrega fotos, planos o ambientes');return}
+ if(!photos.length&&!plans.length){toast('Primero agrega fotos o un plano con señales');return}
  const ck=(id,lab,n)=>`<label class="chk"><input type="checkbox" id="${id}" ${n?'checked':'disabled'}> ${lab} (${n})</label>`;
  $('dlg').className='dlg';
  $('dlg').innerHTML=`<h3>Informe PDF</h3><p class="meta">Un solo documento con portada y las secciones que elijas.</p>
- <div class="chks">${ck('iF','Fotografías con apuntes',photos.length)}${ck('iPl','Planos con señales',plans.length)}${ck('iM','Cálculo de materiales',ambs.length)}${ck('iMu','Despiece de muebles',MU.mods.length+parseExtra(MU.extra).length)}</div>
+ <div class="chks">${ck('iF','Fotografías con apuntes',photos.length)}${ck('iPl','Planos con señales',plans.length)}<input type="checkbox" id="iM" hidden><input type="checkbox" id="iMu" hidden></div>
  <label for="iP">Proyecto u obra</label><input id="iP" value="${esc(INF.proy)}" placeholder="Ej. Casa Modelo A, Green Park">
  <label for="iL">Ubicación de la obra</label><input id="iL" value="${esc(INF.lug)}" placeholder="Ej. Cuenca, sector Challuabamba">
  <label for="iA">Elaborado por</label><input id="iA" value="${esc(INF.aut)}" placeholder="Ej. Arq. Nombre Apellido">
@@ -770,9 +798,10 @@ const f3=n=>(+n).toLocaleString('es-EC',{minimumFractionDigits:3,maximumFraction
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
 let onNewPhoto=null;
 function showTab(id){
- for(const t of ['tLev','tPla','tMat','tMue']){$(t).hidden=t!==id;document.querySelector(`[data-tab="${t}"]`).setAttribute('aria-selected',t===id)}
+ if(!['tLev','tPla','tDoc'].includes(id))id='tLev';
+ for(const t of ['tLev','tPla','tMat','tMue','tDoc']){$(t).hidden=t!==id;const b=document.querySelector(`[data-tab="${t}"]`);b&&b.setAttribute('aria-selected',t===id)}
  try{localStorage.setItem('arqnotes-tab',id)}catch(e){}
- if(id==='tLev')fit();if(id==='tPla'){pSize();}if(id==='tMat')mRender();if(id==='tMue')muRender();
+ if(id==='tLev')fit();if(id==='tPla'){pSize();}if(id==='tDoc')dcRender();
 }
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){onNewPhoto=null;showTab(b.dataset.tab)}});
 $('fCam').addEventListener('cancel',()=>{onNewPhoto=null});$('fGal').addEventListener('cancel',()=>{onNewPhoto=null});
@@ -785,9 +814,9 @@ async function loadExt(){
  const pl=(await dbAll('pl')).sort((a,b)=>a.created-b.created);
  for(const r of pl){try{r.url=URL.createObjectURL(r.blob);r.img=await loadImg(r.url);plans.push(r)}catch(e){}}
  ambs=(await dbAll('am')).sort((a,b)=>a.created-b.created);
- plFill();plSel(plans[plans.length-1]||null);mRender();updPdfBtn();planInfo();await muLoad();
+ plFill();plSel(plans[plans.length-1]||null);mRender();updPdfBtn();planInfo();await muLoad();await dcLoad();
 }
-function updPdfBtn(){const has=photos.length||plans.length||ambs.length||(typeof MU!=='undefined'&&(MU.mods.length||MU.extra.trim()));$('bPdf').disabled=$('bPdf2').disabled=!has}
+function updPdfBtn(){const has=photos.length||plans.length;$('bPdf').disabled=$('bPdf2').disabled=!has}
 
 /* ================= PLANOS ================= */
 let plans=[],plan=null,ptool='move',PV={s:1,tx:0,ty:0},scaleTmp=null,trace=null,dragM=null;
@@ -795,8 +824,7 @@ const pcv=$('pcv'),pg=pcv.getContext('2d');
 const PTOOLS=[['move','Mover',' <path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/>'],
  ['foto','Foto','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
  ['nota','Nota','<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>'],
- ['escala','Escala','<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>'],
- ['amb','Medir ambiente','<path d="M4 4h10v6h6v10H4z"/><circle cx="4" cy="4" r="1.5"/><circle cx="20" cy="20" r="1.5"/>']];
+ ['escala','Escala','<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>']];
 $('ptools').innerHTML=PTOOLS.map(([k,n,ic])=>`<button class="tool" data-pt="${k}" aria-pressed="${k===ptool}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('')+
  '';
 const HINTS={move:'Arrastra para mover el plano; pellizca o usa + y − para acercar. Toca una señal para abrirla; mantenla y arrástrala para moverla.',
@@ -1395,6 +1423,115 @@ function muReadPdf(){
 }
 $('muNew').onclick=async()=>{const ok=await new Promise(r=>{$('dlg').className='dlg';$('dlg').innerHTML=`<h3>¿Empezar un despiece nuevo?</h3><p class="meta">Se borran los módulos, las piezas adicionales y el PDF de referencia. La configuración del tablero se mantiene.</p><div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Empezar de nuevo</button></div>`;$('ov').classList.add('on');$('aNo').onclick=()=>{$('ov').classList.remove('on');r(false)};$('aOk').onclick=()=>{$('ov').classList.remove('on');r(true)}});
  if(ok){MU.mods=[];MU.extra='';MU.pdf=[];MU.pdfText='';muSave()}};
+
+/* ================= PLANOS (archivo de planos para consultar y compartir) ================= */
+let docs=[],dcSel=new Set(),dcQ='',dcView=null;
+const DOC_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+const fSize=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toLocaleString('es-EC',{maximumFractionDigits:1})+' MB';
+const fDate=t=>new Date(t).toLocaleDateString('es-EC',{day:'2-digit',month:'short',year:'numeric'});
+const isPdf=d=>d.type==='application/pdf'||/\.pdf$/i.test(d.name);
+const isImg=d=>/^image\//.test(d.type);
+function dcFile(d){return new File([d.blob],d.name,{type:d.type||'application/octet-stream'})}
+async function dcLoad(){docs=(await dbAll('dc')).sort((a,b)=>b.created-a.created);dcRender()}
+function dcGroups(){return[...new Set(docs.map(d=>d.grp||'Sin proyecto'))].sort((a,b)=>a.localeCompare(b,'es'))}
+async function dcThumb(d){
+ if(d.thumb||!(isPdf(d)||isImg(d)))return;
+ try{let c=document.createElement('canvas'),g=c.getContext('2d');const W=240;
+  if(isPdf(d)){const lib=await getPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await d.blob.arrayBuffer())}).promise;
+   d.pages=doc.numPages;const page=await doc.getPage(1),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:W/Math.max(v1.width,v1.height)});
+   c.width=Math.round(vp.width);c.height=Math.round(vp.height);g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await page.render({canvasContext:g,canvas:c,viewport:vp}).promise;doc.destroy&&doc.destroy()}
+  else{const u=URL.createObjectURL(d.blob),im=await loadImg(u),k=W/Math.max(im.naturalWidth,im.naturalHeight);c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u)}
+  d.thumb=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));dbPut('dc',d);dcRender()}catch(e){}
+}
+function dcRender(){
+ const box=$('dcList');if(!box)return;
+ const q=dcQ.trim().toLowerCase(),list=docs.filter(d=>!q||(d.name+' '+(d.grp||'')).toLowerCase().includes(q));
+ $('dcEmpty').hidden=docs.length>0;$('dcTools').hidden=!docs.length;
+ for(const id of [...dcSel])if(!docs.some(d=>d.id===id))dcSel.delete(id);
+ $('dcShareSel').disabled=!dcSel.size;$('dcShareSel').textContent=dcSel.size?`Compartir ${dcSel.size} seleccionado${dcSel.size>1?'s':''}`:'Compartir seleccionados';
+ $('dcClear').hidden=!dcSel.size;
+ const groups=[...new Set(list.map(d=>d.grp||'Sin proyecto'))].sort((a,b)=>a.localeCompare(b,'es'));
+ box.innerHTML=!list.length&&docs.length?'<p class="meta">Ningún plano coincide con la búsqueda.</p>':groups.map(gn=>`<h3 class="sub">${esc(gn)} <span class="meta">(${list.filter(d=>(d.grp||'Sin proyecto')===gn).length})</span></h3><ul class="dcl">`+
+  list.filter(d=>(d.grp||'Sin proyecto')===gn).map(d=>`<li class="dci"><label class="dck"><input type="checkbox" data-s="${d.id}" ${dcSel.has(d.id)?'checked':''} aria-label="Seleccionar ${esc(d.name)}"></label>
+   <button class="dct" data-o="${d.id}" aria-label="Abrir ${esc(d.name)}">${d.thumb?`<img alt="" src="${d._t||(d._t=URL.createObjectURL(d.thumb))}">`:DOC_ICON}</button>
+   <div class="dcn"><b data-o="${d.id}">${esc(d.name)}</b><span class="meta">${isPdf(d)?'PDF':isImg(d)?'Imagen':esc((d.name.split('.').pop()||'').toUpperCase())}${d.pages?' · '+d.pages+' pág.':''} · ${fSize(d.size)} · ${fDate(d.created)}</span></div>
+   <div class="dca"><button class="btn pri" data-sh="${d.id}">Compartir</button><button class="btn" data-m="${d.id}" aria-label="Más opciones">⋯</button></div></li>`).join('')+'</ul>').join('');
+ list.forEach(d=>{if(!d.thumb&&!d._tried){d._tried=1;dcThumb(d)}});
+}
+async function dcShare(arr){
+ if(!arr.length)return;const files=arr.map(dcFile);
+ const title=arr.length===1?arr[0].name:`${arr.length} planos`;
+ if(navigator.canShare&&navigator.canShare({files})){
+  try{await navigator.share({files,title,text:title});return}catch(e){if(e.name==='AbortError')return}}
+ for(const f of files)offer(f,f.name);
+ toast(arr.length>1?'Este navegador no deja compartir estos archivos: se guardaron en Descargas':'Este tipo de archivo no se puede compartir directo: se guardó en Descargas');
+}
+async function dcAdd(fl){
+ const files=[...fl];if(!files.length)return;
+ const gs=dcGroups().filter(g=>g!=='Sin proyecto');
+ const grp=await new Promise(r=>{$('dlg').className='dlg';$('dlg').innerHTML=`<h3>Guardar ${files.length} archivo${files.length>1?'s':''}</h3>
+  <p class="meta">${files.slice(0,6).map(f=>esc(f.name)).join('<br>')}${files.length>6?'<br>…':''}</p>
+  <label for="dG">Proyecto o carpeta</label><input id="dG" list="dGl" value="${esc(dcQ&&gs.includes(dcQ)?dcQ:(gs[0]||''))}" placeholder="Ej. Casa Modelo A"><datalist id="dGl">${gs.map(g=>`<option value="${esc(g)}">`).join('')}</datalist>
+  <div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Guardar</button></div>`;
+  $('ov').classList.add('on');$('aNo').onclick=()=>{$('ov').classList.remove('on');r(null)};$('aOk').onclick=()=>{const v=$('dG').value.trim();$('ov').classList.remove('on');r(v||'Sin proyecto')}});
+ if(grp===null)return;
+ busy('Guardando planos…');
+ for(const f of files){const d={id:uid(),name:f.name,type:f.type||(/\.pdf$/i.test(f.name)?'application/pdf':''),size:f.size,blob:f,grp,created:Date.now()};
+  try{d.blob=new Blob([await f.arrayBuffer()],{type:d.type})}catch(e){}
+  docs.unshift(d);dbPut('dc',d)}
+ busy(null);dcRender();toast(files.length>1?`${files.length} planos guardados`:'Plano guardado');
+}
+function dcMenu(d){
+ $('dlg').className='dlg';$('dlg').innerHTML=`<h3>${esc(d.name)}</h3><p class="meta">${esc(d.grp||'Sin proyecto')} · ${fSize(d.size)} · ${fDate(d.created)}</p>
+ <div class="acts" style="justify-content:flex-start"><button class="btn" id="mOpen">Abrir</button><button class="btn" id="mDl">Descargar</button>${isPdf(d)||isImg(d)?'<button class="btn" id="mReg">Anotar en Registro fotográfico</button>':''}<button class="btn" id="mRen">Renombrar</button><button class="btn" id="mGrp">Cambiar de proyecto</button><button class="btn" id="mDel">Eliminar</button></div>
+ <div class="acts"><button class="btn pri" id="aNo">Cerrar</button></div>`;
+ $('ov').classList.add('on');const c=()=>$('ov').classList.remove('on');$('aNo').onclick=c;
+ $('mOpen').onclick=()=>{c();dcOpen(d)};$('mDl').onclick=()=>{c();offer(dcFile(d),d.name)};
+ if($('mReg'))$('mReg').onclick=async()=>{c();showTab('tPla');try{if(isPdf(d))await importPdf(dcFile(d));else await importImg(dcFile(d))}catch(e){busy(null);toast(navigator.onLine?'No se pudo abrir el archivo':'Para abrir PDF la primera vez necesitas internet')}};
+ $('mRen').onclick=async()=>{c();const ext=(d.name.match(/\.[^.]+$/)||[''])[0],s=await ask('Nombre del plano','Ej. Planta baja',d.name.replace(/\.[^.]+$/,''),false);if(s){d.name=s.replace(/\.[^.]+$/,'')+ext;dbPut('dc',d);dcRender()}};
+ $('mGrp').onclick=async()=>{c();const s=await ask('Proyecto o carpeta','Ej. Casa Modelo A',d.grp||'',false);if(s){d.grp=s;dbPut('dc',d);dcRender()}};
+ $('mDel').onclick=()=>{$('dlg').innerHTML=`<h3>¿Eliminar «${esc(d.name)}»?</h3><p class="meta">Se borra de la app. Si ya lo compartiste, las copias enviadas no se afectan.</p><div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Eliminar</button></div>`;
+  $('aNo').onclick=c;$('aOk').onclick=()=>{c();dbDel('dc',d.id);docs=docs.filter(x=>x!==d);dcSel.delete(d.id);dcRender();toast('Plano eliminado')}};
+}
+/* visor */
+async function dcOpen(d){
+ const v=$('dcv');dcView={d,z:1,tok:0};$('dcvT').textContent=d.name;v.hidden=false;document.body.style.overflow='hidden';
+ $('dcvB').innerHTML='';
+ if(!(isPdf(d)||isImg(d))){$('dcvB').innerHTML=`<div class="empty"><h2>Vista previa no disponible</h2><p>Este tipo de archivo (${esc(d.name.split('.').pop())}) se abre con otra aplicación. Puedes compartirlo o descargarlo.</p><button class="btn pri" id="dcvDl2">Descargar</button></div>`;$('dcvDl2').onclick=()=>offer(dcFile(d),d.name);return}
+ await dcDraw();
+}
+async function dcDraw(){
+ const V=dcView;if(!V)return;const tok=++V.tok,B=$('dcvB'),d=V.d,W=Math.max(200,B.clientWidth-16)*V.z,dpr=Math.min(2,devicePixelRatio||1);
+ $('dcvZ').textContent=Math.round(V.z*100)+' %';
+ if(isImg(d)){if(!V.url)V.url=URL.createObjectURL(d.blob);B.innerHTML=`<img class="dcpg" src="${V.url}" style="width:${W}px" alt="">`;return}
+ try{if(!V.doc){B.innerHTML='<p class="meta" style="padding:16px">Abriendo PDF…</p>';const lib=await getPdfjs();V.doc=await lib.getDocument({data:new Uint8Array(await d.blob.arrayBuffer())}).promise;
+   if(!d.pages){d.pages=V.doc.numPages;dbPut('dc',d)}}
+  if(tok!==V.tok)return;const sx=B.scrollLeft/(B.scrollWidth||1),sy=B.scrollTop/(B.scrollHeight||1);B.innerHTML='';
+  const cs=[];for(let k=1;k<=V.doc.numPages;k++){const p=await V.doc.getPage(k),v1=p.getViewport({scale:1}),s=W/v1.width,vp=p.getViewport({scale:s*dpr});
+   const c=document.createElement('canvas');c.className='dcpg';c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=W+'px';c.style.height=Math.round(v1.height*s)+'px';B.appendChild(c);cs.push([p,c,vp])}
+  B.scrollLeft=sx*B.scrollWidth;B.scrollTop=sy*B.scrollHeight;
+  for(const [p,c,vp] of cs){if(tok!==V.tok)return;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);await p.render({canvasContext:g,canvas:c,viewport:vp}).promise}
+ }catch(e){B.innerHTML=`<div class="empty"><h2>No se pudo mostrar</h2><p>${navigator.onLine?'El archivo no se pudo leer.':'Para ver PDF la primera vez necesitas internet.'} Igual puedes compartirlo o descargarlo.</p></div>`}
+}
+function dcClose(){const V=dcView;if(!V)return;if(V.url)URL.revokeObjectURL(V.url);V.doc&&V.doc.destroy&&V.doc.destroy();dcView=null;$('dcv').hidden=true;$('dcvB').innerHTML='';document.body.style.overflow=''}
+$('dcvX').onclick=dcClose;
+$('dcvIn').onclick=()=>{if(dcView){dcView.z=Math.min(4,dcView.z*1.5);dcDraw()}};
+$('dcvOut').onclick=()=>{if(dcView){dcView.z=Math.max(1,dcView.z/1.5);dcDraw()}};
+$('dcvSh').onclick=()=>dcView&&dcShare([dcView.d]);
+$('dcvDl').onclick=()=>dcView&&offer(dcFile(dcView.d),dcView.d.name);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&dcView)dcClose()});
+/* eventos de la lista */
+$('dcAdd').onclick=$('dcAdd2').onclick=()=>$('fDoc').click();
+$('fDoc').onchange=e=>{const fl=[...e.target.files];e.target.value='';dcAdd(fl)};
+$('dcQ').oninput=e=>{dcQ=e.target.value;dcRender()};
+$('dcShareSel').onclick=()=>dcShare(docs.filter(d=>dcSel.has(d.id)));
+$('dcClear').onclick=()=>{dcSel.clear();dcRender()};
+$('dcList').addEventListener('click',e=>{const t=e.target.closest('[data-o],[data-sh],[data-m]');if(!t)return;
+ const id=t.dataset.o||t.dataset.sh||t.dataset.m,d=docs.find(x=>x.id===id);if(!d)return;
+ if(t.dataset.sh)dcShare([d]);else if(t.dataset.m)dcMenu(d);else dcOpen(d)});
+$('dcList').addEventListener('change',e=>{const id=e.target.dataset.s;if(!id)return;e.target.checked?dcSel.add(id):dcSel.delete(id);dcRender()});
+$('tDoc').addEventListener('dragover',e=>{e.preventDefault()});
+$('tDoc').addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files.length)dcAdd(e.dataTransfer.files)});
 
 /* Funcionar sin internet */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
