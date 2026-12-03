@@ -18,6 +18,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#e9e7e2,#141513);--card:light-dark(#fbfaf7,#1e201d);--ink:light-dark(#1b1d1a,#ecebe6);--mut:light-dark(#62655f,#a3a69e);--line:light-dark(#cfccc4,#353833);--acc:#ff5a1f;--blue:light-dark(#1f4fd1,#6d8fff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -88,11 +89,75 @@ textarea{min-height:90px;resize:vertical}
  .sw{flex-direction:row;border-top:0;border-left:1px solid var(--line);margin:0;padding:0 0 0 8px}
  header .acts .btn span{display:none}
 }
+
+.tabs{display:flex;gap:2px;padding:0 max(3vw,14px);border-bottom:1px solid var(--line);overflow-x:auto;background:var(--bg);position:sticky;top:0;z-index:5}
+.tab{flex:none;min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;color:var(--mut);font-size:15px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.pane{max-width:1500px;margin:auto}
+.sp{flex:1}
+.pwrap{padding:16px max(3vw,14px);display:grid;gap:10px}
+.pbar,.ptools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pbar select{width:auto;flex:1 1 160px}
+#plMore{font-size:22px;width:48px;justify-content:center;padding:0}
+.ptools .tool{width:auto;height:44px;padding:0 12px;display:inline-flex;flex-direction:row;gap:6px;font-size:14px;align-items:center}
+.ptools .tool svg{width:20px;height:20px}
+.pstage{position:relative;height:max(380px,calc(100dvh - 330px));background:light-dark(#d6d3cb,#0c0d0c);border-radius:14px;overflow:hidden}
+.pstage canvas{position:absolute;inset:0;width:100%;height:100%;box-shadow:none;cursor:grab;touch-action:none}
+.pstage .empty{position:absolute;inset:0;margin:auto;display:grid;place-content:center;justify-items:center}
+.pzoom{position:absolute;right:10px;top:10px;display:grid;gap:6px}
+.pzoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
+.phint{position:absolute;left:10px;right:10px;bottom:10px;font-size:13px;color:#fff;background:#000a;padding:6px 10px;border-radius:8px;pointer-events:none;width:fit-content;max-width:calc(100% - 20px)}
+.phint:empty{display:none}
+.ptrace{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:10px}
+.ptrace[hidden]{display:none}
+.sub{margin:6px 0 0;font-size:17px}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.mlist button{width:100%;text-align:left;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.mlist span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{flex:none;min-width:36px;height:28px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px;padding:0 6px}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;max-height:40vh;overflow:auto}
+.pick{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:0;overflow:hidden;text-align:left}
+.pick img{width:100%;height:76px;object-fit:cover;display:block}.pick span{display:block;font-size:12px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mat{padding:16px max(3vw,14px);display:grid;gap:14px}
+.mhead{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;justify-content:space-between}
+.mhead h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1}
+.mhead .meta{margin:4px 0 0;max-width:60ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.card.empty{text-align:center;padding:28px}
+.card.empty h2{margin:0;font-size:22px}
+.ch{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.card h3{margin:0;font-size:19px}
+.card canvas{width:100%;height:200px;background:light-dark(#f6f4ef,#101110);border-radius:8px;box-shadow:none;cursor:default;touch-action:auto}
+.leg{display:flex;gap:6px 14px;align-items:center;font-size:13px;color:var(--mut);flex-wrap:wrap}
+.leg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:-8px;vertical-align:-2px}
+.lf{background:light-dark(#e6e0d4,#3a3d38);border:1px solid var(--line)}.lc{background:light-dark(#ffc7b0,#7a3a22)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;align-items:baseline}
+.kv span{color:var(--mut)}.kv b{text-align:right;white-space:nowrap}
+.big{font-size:19px;font-weight:800;color:var(--acc)}
+.warn{margin:0;font-size:14px;padding:8px 10px;border-radius:8px;background:light-dark(#fff1d6,#3a2c10)}
+details summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center}
+details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:grid;gap:6px}
+.dlg.wide{width:min(760px,100%)}
+.dlg h4{margin:16px 0 0;font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.chks{display:grid;gap:4px;margin:8px 0}
+.chk{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;margin:2px 0;min-height:40px}
+.chk input{width:22px;height:22px;min-height:0}
+.tot{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:16px}
+.tot:empty{display:none}
+.tot h3{margin:0 0 8px;font-size:19px}
+.tot table{width:100%;border-collapse:collapse;font-size:15px}
+.tot th,.tot td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tot th:first-child,.tot td:first-child{text-align:left}
+.tot th{font-size:13px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}}
 </style>
 </head>
 <body>
 <header>
- <h1>ArqNotes<small>Fotos de obra con dibujos y apuntes · informe en PDF</small></h1>
+ <h1>ArqNotes<small>Levantamiento, planos y materiales · informe en PDF</small></h1>
  <div class="acts">
   <button class="btn pri" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button>
   <button class="btn" id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Galería</span></button>
@@ -103,6 +168,12 @@ textarea{min-height:90px;resize:vertical}
  <input type="file" id="fGal" accept="image/*" multiple hidden>
 </header>
 
+<nav class="tabs" role="tablist">
+ <button class="tab" role="tab" data-tab="tLev" aria-selected="true">Levantamiento y notas</button>
+ <button class="tab" role="tab" data-tab="tPla" aria-selected="false">Planos</button>
+ <button class="tab" role="tab" data-tab="tMat" aria-selected="false">Materiales</button>
+</nav>
+<div class="pane" id="tLev">
 <main>
  <section>
   <div class="work">
@@ -145,8 +216,48 @@ textarea{min-height:90px;resize:vertical}
   <label>Notas de los puntos numerados</label>
   <ul class="pins" id="pins"></ul>
   <p class="hint" id="pinHint">Usa la herramienta «Punto» para numerar detalles en la foto; aquí aparece una casilla por cada número.</p>
+  <div id="nPlan" class="acts" style="justify-content:flex-start;margin-top:10px"></div>
  </aside>
 </main>
+</div>
+
+<div class="pane" id="tPla" hidden>
+ <div class="pwrap">
+  <div class="pbar">
+   <select id="plSel" aria-label="Plano"></select>
+   <button class="btn pri" id="plAdd">Subir plano</button>
+   <button class="btn" id="plMore" disabled aria-label="Opciones del plano">⋯</button>
+   <input type="file" id="fPlan" accept="application/pdf,.pdf,image/*" hidden>
+  </div>
+  <div class="ptools" id="ptools" hidden></div>
+  <div class="pstage" id="pstage">
+   <canvas id="pcv" hidden></canvas>
+   <div class="empty" id="pempty">
+    <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="4"><path d="M14 18h68v60H14z"/><path d="M14 46h30v32M44 18v18M60 46h22M60 46v14"/><circle cx="70" cy="30" r="6" fill="currentColor"/></svg>
+    <h2>Sube un plano</h2>
+    <p>PDF o imagen. Luego pon señales de fotos y notas, calibra la escala y mide ambientes para calcular materiales.</p>
+    <button class="btn pri" id="plAdd2">Subir plano</button>
+   </div>
+   <div class="phint" id="phint"></div>
+   <div class="pzoom" id="pzoom" hidden><button id="pzIn" aria-label="Acercar">+</button><button id="pzOut" aria-label="Alejar">−</button><button id="pzFit" aria-label="Ver plano completo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
+  </div>
+  <div class="ptrace" id="ptrace" hidden><span id="ptInfo"></span><span class="sp"></span><button class="btn" id="ptUndo">Deshacer punto</button><button class="btn" id="ptNo">Cancelar</button><button class="btn pri" id="ptOk">Terminar</button></div>
+  <p class="meta" id="pscale"></p>
+  <h3 class="sub">Señales en este plano</h3>
+  <p class="meta" id="pmEmpty">Todavía no hay señales. Usa «Foto» o «Nota» y toca el plano.</p>
+  <ul class="mlist" id="pmList"></ul>
+ </div>
+</div>
+
+<div class="pane" id="tMat" hidden>
+ <div class="mat">
+  <div class="mhead"><div><h2>Cálculo de materiales</h2><p class="meta">Piso y paredes con porcelanato: piezas, cajas, m², desperdicio, adhesivo, boquilla, contrapiso (m³) y zócalo (ml).</p></div>
+   <div class="acts"><button class="btn" id="mPlan">Medir en un plano</button><button class="btn pri" id="mAdd">Agregar ambiente</button></div></div>
+  <div class="empty card" id="mEmpty"><h2>Sin ambientes todavía</h2><p>Agrega un ambiente con sus medidas o mídelo directamente sobre un plano.</p><div class="acts" style="justify-content:center"><button class="btn pri" id="mAdd2">Agregar ambiente</button></div></div>
+  <div class="cards" id="mList"></div>
+  <div class="tot" id="mTot"></div>
+ </div>
+</div>
 
 <div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -185,8 +296,8 @@ function mark(sel,b){document.querySelectorAll('#rail '+sel).forEach(x=>x.setAtt
 
 /* ---------- almacenamiento local (IndexedDB) ---------- */
 let idb=null;
-try{const rq=indexedDB.open('fotonotas',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('p',{keyPath:'id'});
- rq.onsuccess=()=>{idb=rq.result;loadAll()};rq.onerror=()=>{}}catch(e){}
+try{const rq=indexedDB.open('fotonotas',2);rq.onupgradeneeded=()=>{const d=rq.result;for(const n of ['p','pl','am'])if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})};
+ rq.onsuccess=()=>{idb=rq.result;loadAll();loadExt()};rq.onerror=()=>{}}catch(e){}
 function store(p){if(!idb)return;try{const {img,url,...rec}=p;idb.transaction('p','readwrite').objectStore('p').put(rec)}catch(e){}}
 function unstore(id){if(!idb)return;try{idb.transaction('p','readwrite').objectStore('p').delete(id)}catch(e){}}
 function loadAll(){try{const r=idb.transaction('p').objectStore('p').getAll();r.onsuccess=async()=>{
@@ -208,7 +319,7 @@ async function addFiles(files){
    const p={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),blob,w,h,ops:[],created:Date.now(),
     meta:{tit:'',ubi:'',cat:'General',obs:''},pinNotes:{},band:true};
    p.url=URL.createObjectURL(blob);p.img=await loadImg(p.url);
-   photos.push(p);store(p);select(p);
+   photos.push(p);if(onNewPhoto){const cb=onNewPhoto;onNewPhoto=null;cb(p)}store(p);select(p);
   }catch(e){toast('No se pudo abrir una imagen')}
  }
  strip();
@@ -226,14 +337,13 @@ function select(p){
  $('empty').hidden=!!p;cv.hidden=!p;
  ['nTit','nUbi','nCat','nObs'].forEach(id=>$(id).disabled=!p);
  ['bDel'].forEach(id=>$(id).disabled=!p);
- $('bPdf').disabled=$('bPdf2').disabled=!photos.length;
  if(p){$('nTit').value=p.meta.tit;$('nUbi').value=p.meta.ubi;$('nCat').value=p.meta.cat;$('nObs').value=p.meta.obs;$('mDate').textContent='Tomada: '+fmt(p.created)}
  else{['nTit','nUbi','nObs'].forEach(id=>$(id).value='');$('mDate').textContent='Sin foto seleccionada'}
- fit();pins();strip();btns();
+ fit();pins();strip();btns();try{planInfo()}catch(e){}
 }
 function strip(){
  $('strip').innerHTML=photos.map((p,i)=>`<button class="th" data-i="${i}" aria-current="${p===cur}"><img src="${p.url}" alt=""><span>${esc(p.meta.tit||'Foto '+(i+1))}</span></button>`).join('');
- $('bPdf').disabled=$('bPdf2').disabled=!photos.length;
+ try{updPdfBtn()}catch(e){}
 }
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.th');if(b)select(photos[+b.dataset.i])});
 [['nTit','tit'],['nUbi','ubi'],['nCat','cat'],['nObs','obs']].forEach(([id,k])=>$(id).addEventListener('input',()=>{if(!cur)return;cur.meta[k]=$(id).value;touch();if(k==='tit')strip()}));
@@ -247,7 +357,7 @@ const lightC=c=>c==='#ffffff'||c==='#ffd400'||c==='#19c26b';
 
 /* ---------- dibujo ---------- */
 function fit(){
- if(!cur)return;const st=$('stage'),mob=window.innerWidth<=600,W=st.clientWidth-16,H=mob?window.innerHeight*.58:Math.max(st.clientHeight,window.innerHeight*.5)-16;
+ if(!cur)return;if($('stage').clientWidth<20)return;const st=$('stage'),mob=window.innerWidth<=600,W=st.clientWidth-16,H=mob?window.innerHeight*.58:Math.max(st.clientHeight,window.innerHeight*.5)-16;
  scale=Math.min(W/cur.w,H/cur.h);const dpr=window.devicePixelRatio||1;
  cv.style.width=cur.w*scale+'px';cv.style.height=cur.h*scale+'px';
  cv.width=Math.round(cur.w*scale*dpr);cv.height=Math.round(cur.h*scale*dpr);
@@ -331,7 +441,7 @@ function confirmBox(msg){return new Promise(ok=>{
 })}
 let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)}
 $('bDel').onclick=async()=>{if(!cur||!await confirmBox('¿Eliminar esta foto?'))return;
- const i=photos.indexOf(cur);photos.splice(i,1);unstore(cur.id);URL.revokeObjectURL(cur.url);select(photos[Math.min(i,photos.length-1)]||null)};
+ const i=photos.indexOf(cur);photos.splice(i,1);unstore(cur.id);for(const P of plans){const n=P.markers.length;P.markers=P.markers.filter(m=>!(m.k==='f'&&m.pid===cur.id));if(P.markers.length!==n)dbPut('pl',P)}URL.revokeObjectURL(cur.url);select(photos[Math.min(i,photos.length-1)]||null)};
 
 /* ---------- exportar ---------- */
 function notesText(p,i){
@@ -356,7 +466,8 @@ function wrapT(s,size,maxW,bold){const out=[];for(const para of String(s).split(
   while(tw(line,size,bold)>maxW&&line.length>1){let k=line.length;while(k>1&&tw(line.slice(0,k),size,bold)>maxW)k--;out.push(line.slice(0,k));line=line.slice(k)}}out.push(line)}return out}
 function cut(s,size,maxW,bold){s=String(s);if(tw(s,size,bold)<=maxW)return s;while(s.length>1&&tw(s+'…',size,bold)>maxW)s=s.slice(0,-1);return s+'…'}
 const WIN={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151};
-function pstr(s){let o='';for(const ch of String(s)){let c=ch.codePointAt(0);if(c>255||(c>=128&&c<160))c=WIN[ch]||63;
+const PSUB={'−':'-','→':'->','≤':'<=','≥':'>=','≈':'~','✓':'v'};
+function pstr(s){let o='';for(const ch of String(s).replace(/[−→≤≥≈✓]/g,c=>PSUB[c])){let c=ch.codePointAt(0);if(c>255||(c>=128&&c<160))c=WIN[ch]||63;
  if(c===40||c===41||c===92)o+='\\'+String.fromCharCode(c);else if(c<32)o+=' ';else o+=String.fromCharCode(c)}return'('+o+')'}
 const latin=s=>{const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&255;return b};
 function writePdf(pages,info){
@@ -388,8 +499,10 @@ async function buildReport(inf){
  const T=(x,yy,s,size,bold,col)=>pg.ops.push('BT /'+(bold?'F2':'F1')+' '+size+' Tf '+(col||INK)+' '+x.toFixed(2)+' '+yy.toFixed(2)+' Td '+pstr(s)+' Tj ET');
  const R=(x,yy,w,h,col)=>pg.ops.push((col||ORG)+' '+x.toFixed(2)+' '+yy.toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re f');
  const L=(x1,y1,x2,y2,g)=>pg.ops.push((g||'0.8')+' G 0.6 w '+x1.toFixed(2)+' '+y1.toFixed(2)+' m '+x2.toFixed(2)+' '+y2.toFixed(2)+' l S');
+ const ttl=inf.incF&&!inf.incP&&!inf.incM?'Informe fotográfico':inf.incM&&!inf.incF&&!inf.incP?'Cálculo de materiales':'Informe de obra';
+ let nIm=0;const img=(bytes,w,h,x,yy,dw,dh)=>{const name='Im'+(nIm++);pg.imgs.push({name,bytes,w,h});pg.ops.push('q '+dw.toFixed(2)+' 0 0 '+dh.toFixed(2)+' '+x.toFixed(2)+' '+(yy-dh).toFixed(2)+' cm /'+name+' Do Q');pg.ops.push('0.75 G 0.6 w '+x.toFixed(2)+' '+(yy-dh).toFixed(2)+' '+dw.toFixed(2)+' '+dh.toFixed(2)+' re S')};
  const newPage=(cover)=>{pg={ops:[],imgs:[]};pages.push(pg);
-  if(!cover){T(M,PH-30,'ArqNotes · Informe fotográfico',8,true,GRAY);const pr=cut(inf.proy||'',8,CW-160);T(PW-M-tw(pr,8),PH-30,pr,8,false,GRAY);R(M,PH-37,CW,1.2)}
+  if(!cover){T(M,PH-30,'ArqNotes · '+ttl,8,true,GRAY);const pr=cut(inf.proy||'',8,CW-160);T(PW-M-tw(pr,8),PH-30,pr,8,false,GRAY);R(M,PH-37,CW,1.2)}
   y=PH-M-30};
  const need=h=>{if(y-h<M+24)newPage()};
  const para=(s,size,bold,indent,col)=>{for(const ln of wrapT(s,size,CW-(indent||0),bold)){need(size*1.35);T(M+(indent||0),y,ln,size,bold,col);y-=size*1.38}};
@@ -400,19 +513,33 @@ async function buildReport(inf){
  newPage(true);
  R(0,PH-170,PW,170);
  T(M,PH-58,'ArqNotes',12,true,'1 1 1 rg');
- T(M,PH-104,'Informe fotográfico',30,true,'1 1 1 rg');
+ T(M,PH-104,ttl,30,true,'1 1 1 rg');
  const sub=cut(inf.proy||'Registro de obra',14,CW);T(M,PH-134,sub,14,false,'1 1 1 rg');
  y=PH-210;
  row('Proyecto / obra',inf.proy);row('Ubicación de la obra',inf.lug);row('Elaborado por',inf.aut);
- row('Fecha de emisión',today);row('Fotografías',String(photos.length));
+ row('Fecha de emisión',today);if(inf.incF)row('Fotografías',String(photos.length));if(inf.incP)row('Planos',String(plans.length));if(inf.incM)row('Ambientes calculados',String(ambs.length));
  if(inf.not){y-=4;need(30);T(M,y,'Notas generales',11,true);y-=16;para(inf.not,10)}
- y-=12;need(40);T(M,y,'Índice de fotografías',13,true);y-=8;R(M,y,CW,1.2);y-=16;
+ if(inf.incF&&photos.length){y-=12;need(40);T(M,y,'Índice de fotografías',13,true);y-=8;R(M,y,CW,1.2);y-=16;
  const cols=[[M,'N.º',26],[M+30,'Título',190],[M+226,'Tipo de hallazgo',120],[M+352,'Ubicación',104],[M+462,'Fecha',49]];
  const head=()=>{cols.forEach(([x,t])=>T(x,y,t,8,true,GRAY));y-=6;L(M,y,M+CW,y);y-=12};head();
  photos.forEach((p,i)=>{if(y<M+30){newPage();head()}
   const d=new Date(p.created),ds=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2);
   const v=[String(i+1),p.meta.tit||'Foto '+(i+1),p.meta.cat,p.meta.ubi||'—',ds];
-  cols.forEach(([x,,w],k)=>T(x,y,cut(v[k],9,w-4),9,k===1));y-=5;L(M,y,M+CW,y,'0.88');y-=12});
+  cols.forEach(([x,,w],k)=>T(x,y,cut(v[k],9,w-4),9,k===1));y-=5;L(M,y,M+CW,y,'0.88');y-=12})}
+ /* planos con sus señales */
+ if(inf.incP)for(const P of plans){
+  newPage();for(const ln of wrapT('Plano: '+P.name,15,CW,true)){T(M,y,ln,15,true);y-=19}y-=4;
+  const im=await planImage(P,2200),bytes=new Uint8Array(await im.blob.arrayBuffer());
+  const s=Math.min(CW/im.w,560/im.h),w=im.w*s,h=im.h*s;img(bytes,im.w,im.h,M+(CW-w)/2,y,w,h);y-=h+18;
+  if(P.ppm){row('Escala',`Calibrada: 1 m = ${f1(P.ppm)} px del plano`)}
+  const fm=P.markers.filter(m=>m.k==='f'),nm=P.markers.filter(m=>m.k==='n'),am=ambs.filter(a=>a.planId===P.id&&a.ppx);
+  if(fm.length){y-=4;need(30);T(M,y,'Fotografías ubicadas en el plano',11,true);y-=15;
+   for(const m of fm){const ph=photos.find(q=>q.id===m.pid);need(14);T(M,y,markLabel(m),10,true,ORG);for(const [k,ln] of wrapT(ph?(ph.meta.tit||'Sin título')+(inf.incF?' (ver Foto '+photoNo(m.pid)+')':''):'Foto eliminada',10,CW-34).entries()){if(k)need(13.5);T(M+34,y,ln,10);y-=13.5}y-=2}}
+  if(nm.length){y-=4;need(30);T(M,y,'Notas en el plano',11,true);y-=15;
+   for(const m of nm){need(14);T(M,y,'N'+m.n,10,true,'0.122 0.31 0.82 rg');for(const [k,ln] of wrapT(m.t||'—',10,CW-34).entries()){if(k)need(13.5);T(M+34,y,ln,10);y-=13.5}y-=2}}
+  if(am.length){y-=4;need(30);T(M,y,'Ambientes medidos',11,true);y-=15;for(const a of am)row(a.name,`${f2(Math.abs(shoelace(a.poly)))} m² · perímetro ${f2(perim(a.poly))} m`)}
+ }
+ if(inf.incF){
  /* una página por foto */
  for(let i=0;i<photos.length;i++){
   const p=photos[i];newPage();
@@ -425,17 +552,49 @@ async function buildReport(inf){
   pg.ops.push('0.75 G 0.6 w '+x.toFixed(2)+' '+(y-h).toFixed(2)+' '+w.toFixed(2)+' '+h.toFixed(2)+' re S');
   y-=h+20;
   row('Fecha y hora',fmt(p.created));row('Ubicación',p.meta.ubi);row('Tipo de hallazgo',p.meta.cat);
+  const enP=[];plans.forEach(P=>P.markers.forEach(m=>{if(m.k==='f'&&m.pid===p.id)enP.push(P.name+' ('+markLabel(m)+')')}));if(enP.length)row('Ubicada en plano',enP.join(', '));
   if(p.meta.obs){y-=4;need(30);T(M,y,'Observaciones',11,true);y-=15;para(p.meta.obs,10)}
   const pins=p.ops.filter(o=>o.t==='pin');
   if(pins.length){y-=6;need(30);T(M,y,'Puntos señalados en la foto',11,true);y-=15;
    for(const o of pins){const ls=wrapT(p.pinNotes[o.n]||'—',10,CW-24);need(14);T(M,y,o.n+'.',10,true,ORG);
     ls.forEach((ln,k)=>{if(k)need(13.5);T(M+24,y,ln,10);y-=13.5});y-=3}}
+ }}
+ /* materiales */
+ if(inf.incM&&ambs.length){
+  newPage();T(M,y,'Cálculo de materiales',15,true);y-=24;
+  const G={};for(const a of ambs){const r=res(a),k=a.fa+'×'+a.fb;G[k]=G[k]||{k,ppc:a.ppc,m2c:r.m2c,area:0,pz:0};G[k].area+=r.area;G[k].pz+=r.piezas}
+  const tc=[[M,'Formato',90],[M+100,'Área neta',100],[M+210,'Piezas',80],[M+300,'Cajas',80],[M+390,'m² a comprar',100]];
+  tc.forEach(([x,t])=>T(x,y,t,8,true,GRAY));y-=6;L(M,y,M+CW,y);y-=13;
+  for(const o of Object.values(G)){const cj=Math.ceil(o.pz/o.ppc);[o.k+' cm',f2(o.area)+' m²',String(o.pz),String(cj),f2(cj*o.m2c)+' m²'].forEach((v,k)=>T(tc[k][0],y,v,10,k===0));y-=6;L(M,y,M+CW,y,'0.88');y-=13}
+  let ad=0,bq=0,m3=0;ambs.forEach(a=>{const r=res(a);ad+=r.adh;bq+=r.boq;m3+=r.m3});
+  y-=4;para(`Adhesivo ${f1(ad)} kg · Boquilla ${f1(bq)} kg · Contrapiso / mortero ${f3(m3)} m³. Las cajas se calculan sobre el total de piezas de cada formato.`,9.5,false,0,GRAY);
+  for(const a of ambs){const r=res(a);
+   y-=14;need(260);T(M,y,a.name,13,true);y-=15;T(M,y,(a.sup==='piso'?'Piso':'Pared')+' · porcelanato '+a.fa+' × '+a.fb+' cm · '+PATS[a.pat]+' · junta '+a.junta+' mm',9,false,GRAY);y-=10;
+   const li=await layImage(r),lb=new Uint8Array(await li.blob.arrayBuffer()),s=Math.min(CW/li.w,190/li.h),w=li.w*s,h=li.h*s;img(lb,li.w,li.h,M+(CW-w)/2,y,w,h);y-=h+14;
+   row('Área neta',f2(r.area)+' m²');row('Piezas necesarias',String(r.tot)+' (enteras '+r.full+', con corte '+r.cut+', de retazos '+r.rem+')');
+   row('A comprar',`${r.piezas} piezas · ${r.cajas} cajas · ${f2(r.m2)} m² (reserva ${a.res} %${r.zp?', incluye '+r.zp+' para zócalo':''})`);
+   row('Desperdicio por cortes',f1(r.desp)+' %');row('Adhesivo',`${f1(r.adh)} kg · ${r.sacos} sacos de ${a.saco} kg`);row('Boquilla',f1(r.boq)+' kg');
+   if(a.mort>0)row(a.sup==='piso'?'Contrapiso':'Mortero',f3(r.m3)+' m³ ('+a.mort+' cm)');if(r.zml)row('Zócalo',`${f2(r.zml)} ml · h = ${a.zoc} cm`);
+   y-=4;need(30);T(M,y,'Cómo colocar',10.5,true);y-=14;for(const t of layText(a,r))para('• '+t,9.5);
+   y-=4;need(30);T(M,y,'Cálculo paso a paso',10.5,true);y-=14;r.steps.forEach((t,k)=>para((k+1)+'. '+t,8.8,false,0,'0.25 0.26 0.24 rg'));
+  }
  }
  /* firma */
  if(inf.aut){need(90);y-=50;L(M,y,M+200,y,'0.3');y-=14;T(M,y,inf.aut,10,true);y-=13;T(M,y,'Elaborado por',9,false,GRAY)}
  /* pie de página */
  pages.forEach((p,k)=>{pg=p;L(M,M,PW-M,M,'0.85');T(M,M-13,'Generado con ArqNotes · '+today,7.5,false,GRAY);const t='Página '+(k+1)+' de '+pages.length;T(PW-M-tw(t,7.5),M-13,t,7.5,false,GRAY)});
- return {blob:writePdf(pages,{title:'Informe fotográfico'+(inf.proy?' - '+inf.proy:''),author:inf.aut||''}),n:pages.length};
+ return {blob:writePdf(pages,{title:ttl+(inf.proy?' - '+inf.proy:''),author:inf.aut||''}),n:pages.length};
+}
+async function planImage(P,maxSide){
+ const k=Math.min(1,maxSide/Math.max(P.w,P.h)),c=document.createElement('canvas');c.width=Math.round(P.w*k);c.height=Math.round(P.h*k);
+ const g=c.getContext('2d');g.drawImage(P.img,0,0,c.width,c.height);drawOverlay(g,(x,y)=>[x*k,y*k],Math.max(c.width,c.height)/620,P);
+ return new Promise(r=>c.toBlob(b=>r({blob:b,w:c.width,h:c.height}),'image/jpeg',.85));
+}
+async function layImage(r){
+ const sw=r.lays.reduce((s,L)=>s+L.W,0)+0.3*(r.lays.length-1),mh=Math.max(...r.lays.map(L=>L.H),0.01);
+ const W=1400,H=Math.round(Math.max(320,Math.min(700,W*mh/sw+40))),c=document.createElement('canvas');c.width=W;c.height=H;
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);drawLays(g,r,W,H,false);
+ return new Promise(q=>c.toBlob(b=>q({blob:b,w:W,h:H}),'image/jpeg',.88));
 }
 const slug=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w -]+/g,'').trim().replace(/\s+/g,'_').slice(0,40);
 function offer(blob,name){
@@ -444,8 +603,11 @@ function offer(blob,name){
 }
 let INF={proy:'',lug:'',aut:'',not:''};try{INF={...INF,...JSON.parse(localStorage.getItem('arqnotes-informe')||'{}')}}catch(e){}
 $('bPdf').onclick=()=>{
- if(!photos.length){toast('Primero toma al menos una foto');return}
- $('dlg').innerHTML=`<h3>Informe PDF</h3><p class="meta">Un solo documento con portada, índice y una página por cada una de las ${photos.length} fotos con sus apuntes.</p>
+ if(!photos.length&&!plans.length&&!ambs.length){toast('Primero agrega fotos, planos o ambientes');return}
+ const ck=(id,lab,n)=>`<label class="chk"><input type="checkbox" id="${id}" ${n?'checked':'disabled'}> ${lab} (${n})</label>`;
+ $('dlg').className='dlg';
+ $('dlg').innerHTML=`<h3>Informe PDF</h3><p class="meta">Un solo documento con portada y las secciones que elijas.</p>
+ <div class="chks">${ck('iF','Fotografías con apuntes',photos.length)}${ck('iPl','Planos con señales',plans.length)}${ck('iM','Cálculo de materiales',ambs.length)}</div>
  <label for="iP">Proyecto u obra</label><input id="iP" value="${esc(INF.proy)}" placeholder="Ej. Casa Modelo A, Green Park">
  <label for="iL">Ubicación de la obra</label><input id="iL" value="${esc(INF.lug)}" placeholder="Ej. Cuenca, sector Challuabamba">
  <label for="iA">Elaborado por</label><input id="iA" value="${esc(INF.aut)}" placeholder="Ej. Arq. Nombre Apellido">
@@ -455,10 +617,11 @@ $('bPdf').onclick=()=>{
  $('aNo').onclick=()=>$('ov').classList.remove('on');
  $('aOk').onclick=async()=>{
   INF={proy:$('iP').value.trim(),lug:$('iL').value.trim(),aut:$('iA').value.trim(),not:$('iN').value.trim()};
+  const sel={incF:$('iF').checked,incP:$('iPl').checked,incM:$('iM').checked};if(!sel.incF&&!sel.incP&&!sel.incM){toast('Elige al menos una sección');return}
   try{localStorage.setItem('arqnotes-informe',JSON.stringify(INF))}catch(e){}
   $('aOk').disabled=true;$('aOk').textContent='Generando…';
   try{
-   const {blob,n}=await buildReport(INF),d=new Date(),z=x=>String(x).padStart(2,'0');
+   const {blob,n}=await buildReport({...INF,...sel}),d=new Date(),z=x=>String(x).padStart(2,'0');
    const name='ArqNotes_Informe_'+(slug(INF.proy)?slug(INF.proy)+'_':'')+d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'.pdf';
    const file=new File([blob],name,{type:'application/pdf'});
    const canSh=!!(navigator.canShare&&navigator.canShare({files:[file]}));
@@ -466,7 +629,7 @@ $('bPdf').onclick=()=>{
    <div class="acts"><button class="btn" id="aNo">Cerrar</button>${canSh?'<button class="btn" id="aSh">Compartir</button>':''}<button class="btn pri" id="aDl">Descargar PDF</button></div>`;
    $('aNo').onclick=()=>$('ov').classList.remove('on');
    $('aDl').onclick=()=>offer(blob,name);
-   if(canSh)$('aSh').onclick=async()=>{try{await navigator.share({files:[file],title:'Informe fotográfico'})}catch(e){}};
+   if(canSh)$('aSh').onclick=async()=>{try{await navigator.share({files:[file],title:'Informe ArqNotes'})}catch(e){}};
   }catch(e){$('ov').classList.remove('on');toast('No se pudo generar el PDF')}
  };
 };
@@ -476,12 +639,474 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$(
 window.addEventListener('appinstalled',()=>{$('bInst').hidden=true;toast('ArqNotes instalada')});
 $('bInst').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInst').hidden=true};
 $('bPdf2').onclick=()=>$('bPdf').click();
+/* ---------- motor de cálculo de porcelanato ---------- */
+const KERF=0.003; // 3 mm de corte de disco
+function shoelace(p){let a=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];a+=x1*y2-x2*y1}return a/2}
+function perim(p){let s=0;for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];s+=Math.hypot(x2-x1,y2-y1)}return s}
+function edgesOf(p){const e=[];for(let i=0;i<p.length;i++){const [x1,y1]=p[i],[x2,y2]=p[(i+1)%p.length];e.push(Math.hypot(x2-x1,y2-y1))}return e}
+function clipRect(poly,x0,y0,x1,y1){
+ let out=poly;
+ const E=[[p=>p[0]>=x0,(a,b)=>{const t=(x0-a[0])/(b[0]-a[0]);return[x0,a[1]+t*(b[1]-a[1])]}],
+  [p=>p[0]<=x1,(a,b)=>{const t=(x1-a[0])/(b[0]-a[0]);return[x1,a[1]+t*(b[1]-a[1])]}],
+  [p=>p[1]>=y0,(a,b)=>{const t=(y0-a[1])/(b[1]-a[1]);return[a[0]+t*(b[0]-a[0]),y0]}],
+  [p=>p[1]<=y1,(a,b)=>{const t=(y1-a[1])/(b[1]-a[1]);return[a[0]+t*(b[0]-a[0]),y1]}]];
+ for(const [ins,isec] of E){if(out.length<3)return[];const inp=out;out=[];
+  for(let i=0;i<inp.length;i++){const c=inp[i],pv=inp[(i+inp.length-1)%inp.length],ci=ins(c),pi=ins(pv);
+   if(ci){if(!pi)out.push(isec(pv,c));out.push(c)}else if(pi)out.push(isec(pv,c))}}
+ return out;
+}
+/* gira el polígono para que su lado más largo quede horizontal y lo lleva al origen */
+function alignPoly(pts){
+ let best=-1,ang=0;
+ for(let i=0;i<pts.length;i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%pts.length],l=Math.hypot(x2-x1,y2-y1);if(l>best){best=l;ang=Math.atan2(y2-y1,x2-x1)}}
+ const c=Math.cos(-ang),s=Math.sin(-ang);let r=pts.map(([x,y])=>[x*c-y*s,x*s+y*c]);
+ const mx=Math.min(...r.map(p=>p[0])),my=Math.min(...r.map(p=>p[1]));
+ r=r.map(([x,y])=>[+(x-mx).toFixed(6),+(y-my).toFixed(6)]);
+ return r;
+}
+function pack(arr,kf){arr.sort((a,b)=>b-a);const bins=[];for(const n of arr){const i=bins.findIndex(r=>r>=n-1e-9);if(i<0)bins.push(1-n-kf);else bins[i]-=n+kf}return bins.length}
+/* evalúa una disposición: pieza tw×th (m), junta j (m), patrón 0 recto / 1 trabado 1/2 / 2 trabado 1/3, desfase ox, oy */
+function evalLayout(poly,W,H,tw,th,j,pat,ox,oy,collect){
+ const px=tw+j,py=th+j,full=tw*th;let nFull=0,oth=0,minCut=Infinity;const xc=[],yc=[],tiles=collect?[]:null;
+ for(let r=0;;r++){const y0=-oy+r*py;if(y0>=H-1e-9)break;if(y0+th<=1e-9)continue;
+  const sh=pat===1?(r%2)*px/2:pat===2?(r%3)*px/3:0;
+  let xs=-ox+sh;while(xs>1e-9)xs-=px;
+  for(let x0=xs;x0<W-1e-9;x0+=px){if(x0+tw<=1e-9)continue;
+   const cp=clipRect(poly,x0,y0,x0+tw,y0+th);if(cp.length<3)continue;
+   const a=Math.abs(shoelace(cp));if(a<full*2e-3)continue;
+   let k;
+   if(a>=full*0.995){nFull++;k=0}
+   else{let bx0=1e9,bx1=-1e9,by0=1e9,by1=-1e9;for(const [x,y] of cp){if(x<bx0)bx0=x;if(x>bx1)bx1=x;if(y<by0)by0=y;if(y>by1)by1=y}
+    const bw=bx1-bx0,bh=by1-by0,rect=Math.abs(a-bw*bh)<full*0.01;
+    if(rect&&bh>=th*0.995){xc.push(bw/tw);k=1;minCut=Math.min(minCut,bw)}
+    else if(rect&&bw>=tw*0.995){yc.push(bh/th);k=2;minCut=Math.min(minCut,bh)}
+    else{oth++;k=3;minCut=Math.min(minCut,Math.max(Math.min(bw,bh),0))}}
+   if(tiles)tiles.push({k,cp});
+  }
+ }
+ const sq=Math.abs(tw-th)<1e-9;let bx,by;
+ if(sq){bx=pack(xc.concat(yc),KERF/tw);by=0}else{bx=pack(xc.slice(),KERF/tw);by=pack(yc.slice(),KERF/th)}
+ const nCut=xc.length+yc.length+oth;
+ return{nFull,nCut,fromRem:xc.length+yc.length-bx-by,total:nFull+bx+by+oth,minCut:minCut===Infinity?Math.min(tw,th):minCut,tiles};
+}
+/* prueba orientaciones y puntos de inicio; elige la de menos piezas y, a igualdad, la de cortes más grandes */
+function optimize(polyIn,a,b,j,pat,align,minPref){
+ minPref=minPref||0;const ok=r=>r.minCut>=minPref-1e-9;
+ const poly=align===false?polyIn:alignPoly(polyIn);
+ const W=Math.max(...poly.map(p=>p[0])),H=Math.max(...poly.map(p=>p[1]));
+ const ors=Math.abs(a-b)<1e-9?[[a,b]]:[[a,b],[b,a]];
+ let best=null,evals=0;
+ for(const [tw,th] of ors){
+  const px=tw+j,py=th+j,est=W*H/(px*py),N=Math.max(6,Math.min(12,Math.round(Math.sqrt(30000/(est+1)))));
+  const oxs=new Set(),oys=new Set();
+  for(let k=0;k<N;k++){oxs.add(+(k*px/N).toFixed(5));oys.add(+(k*py/N).toFixed(5))}
+  oxs.add(+(((px-(W%px))/2)%px).toFixed(5));oys.add(+(((py-(H%py))/2)%py).toFixed(5));
+  for(const ox of oxs)for(const oy of oys){evals++;
+   const r=evalLayout(poly,W,H,tw,th,j,pat,ox,oy,false);
+   if(!best||(ok(r)&&!ok(best))||(ok(r)===ok(best)&&(r.total<best.total||(r.total===best.total&&r.minCut>best.minCut+1e-6)))){best={...r,tw,th,ox,oy}}}
+ }
+ const fin=evalLayout(poly,W,H,best.tw,best.th,j,pat,best.ox,best.oy,true);
+ return{...fin,tw:best.tw,th:best.th,ox:best.ox,oy:best.oy,j,pat,W,H,poly,evals};
+}
+/* medida visible de las piezas en los bordes del rectángulo envolvente (fila sin desfase) */
+function edgeCuts(L){
+ const one=(ext,t,o,j)=>{const p=t+j;o=((o%p)+p)%p;const first=o<t?t-o:t;const k=Math.floor((ext+o)/p+1e-9);let last=ext-(-o+k*p);if(last<=1e-6)last=t;else if(last>t)last=t;return[Math.min(first,ext),Math.min(last,ext)]};
+ const [l,r]=one(L.W,L.tw,L.ox,L.j),[b,t]=one(L.H,L.th,L.oy,L.j);
+ return{l,r,b,t};
+}
+
+
+/* ================= PESTAÑAS ================= */
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const f2=n=>(+n).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f1=n=>(+n).toLocaleString('es-EC',{minimumFractionDigits:1,maximumFractionDigits:1});
+const f3=n=>(+n).toLocaleString('es-EC',{minimumFractionDigits:3,maximumFractionDigits:3});
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
+let onNewPhoto=null;
+function showTab(id){
+ for(const t of ['tLev','tPla','tMat']){$(t).hidden=t!==id;document.querySelector(`[data-tab="${t}"]`).setAttribute('aria-selected',t===id)}
+ try{localStorage.setItem('arqnotes-tab',id)}catch(e){}
+ if(id==='tLev')fit();if(id==='tPla'){pSize();}if(id==='tMat')mRender();
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){onNewPhoto=null;showTab(b.dataset.tab)}});
+$('fCam').addEventListener('cancel',()=>{onNewPhoto=null});$('fGal').addEventListener('cancel',()=>{onNewPhoto=null});
+
+/* ---------- almacenamiento de planos y ambientes ---------- */
+function dbPut(st,rec){if(!idb)return;try{const {img,url,_c,...r}=rec;idb.transaction(st,'readwrite').objectStore(st).put(r)}catch(e){}}
+function dbDel(st,id){if(!idb)return;try{idb.transaction(st,'readwrite').objectStore(st).delete(id)}catch(e){}}
+function dbAll(st){return new Promise(ok=>{try{const r=idb.transaction(st).objectStore(st).getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])}catch(e){ok([])}})}
+async function loadExt(){
+ const pl=(await dbAll('pl')).sort((a,b)=>a.created-b.created);
+ for(const r of pl){try{r.url=URL.createObjectURL(r.blob);r.img=await loadImg(r.url);plans.push(r)}catch(e){}}
+ ambs=(await dbAll('am')).sort((a,b)=>a.created-b.created);
+ plFill();plSel(plans[plans.length-1]||null);mRender();updPdfBtn();planInfo();
+}
+function updPdfBtn(){const has=photos.length||plans.length||ambs.length;$('bPdf').disabled=$('bPdf2').disabled=!has}
+
+/* ================= PLANOS ================= */
+let plans=[],plan=null,ptool='move',PV={s:1,tx:0,ty:0},scaleTmp=null,trace=null,dragM=null;
+const pcv=$('pcv'),pg=pcv.getContext('2d');
+const PTOOLS=[['move','Mover',' <path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/>'],
+ ['foto','Foto','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
+ ['nota','Nota','<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>'],
+ ['escala','Escala','<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>'],
+ ['amb','Medir ambiente','<path d="M4 4h10v6h6v10H4z"/><circle cx="4" cy="4" r="1.5"/><circle cx="20" cy="20" r="1.5"/>']];
+$('ptools').innerHTML=PTOOLS.map(([k,n,ic])=>`<button class="tool" data-pt="${k}" aria-pressed="${k===ptool}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${n}</button>`).join('')+
+ '';
+const HINTS={move:'Arrastra para mover el plano; pellizca o usa + y − para acercar. Toca una señal para abrirla; mantenla y arrástrala para moverla.',
+ foto:'Toca el plano donde quieres la señal de foto.',nota:'Toca el plano donde quieres escribir una nota.',
+ escala:'Toca los dos extremos de una cota conocida (por ejemplo una pared de 4,00 m).',amb:'Toca las esquinas del ambiente en orden. Al terminar pulsa «Terminar».'};
+function setPTool(t){
+ if(t==='amb'&&plan&&!plan.ppm){toast('Primero calibra la escala con la herramienta «Escala»');t='escala'}
+ ptool=t;scaleTmp=null;if(t!=='amb')trace=null;else if(!trace)trace=[];
+ document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===t));
+ $('phint').textContent=plan?HINTS[t]:'';updTrace();pDraw();
+}
+$('ptools').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.pt)setPTool(b.dataset.pt)});
+$('pzoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='pzIn')zoomAt(pcv.clientWidth/2,pcv.clientHeight/2,1.4);
+ if(b.id==='pzOut')zoomAt(pcv.clientWidth/2,pcv.clientHeight/2,1/1.4);
+ if(b.id==='pzFit'){fitView();pDraw()}});
+function plFill(){$('plSel').innerHTML=plans.length?plans.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join(''):'<option value="">Sin planos</option>';if(plan)$('plSel').value=plan.id}
+$('plSel').onchange=()=>plSel(plans.find(p=>p.id===$('plSel').value)||null);
+function plSel(p){
+ plan=p;$('pempty').hidden=!!p;pcv.hidden=!p;$('ptools').hidden=$('pzoom').hidden=!p;$('plMore').disabled=!p;
+ if(p)$('plSel').value=p.id;trace=null;setPTool('move');pSize(true);markList();scaleInfo();
+}
+function scaleInfo(){$('pscale').textContent=!plan?'':plan.ppm?`Escala calibrada: 1 m = ${f1(plan.ppm)} px del plano`:'Escala sin calibrar: usa «Escala» para medir ambientes'}
+function savePlan(){if(plan)dbPut('pl',plan);markList();scaleInfo();pDraw();planInfo()}
+const ro2=new ResizeObserver(()=>pSize());ro2.observe($('pstage'));
+let fitted=null;
+function pSize(force){
+ const st=$('pstage'),W=st.clientWidth,H=st.clientHeight;if(W<20||H<20)return;const dpr=window.devicePixelRatio||1;
+ pcv.width=Math.round(W*dpr);pcv.height=Math.round(H*dpr);
+ if(plan&&(force||fitted!==plan.id)){fitView();fitted=plan.id}
+ pDraw();
+}
+function fitView(){if(!plan)return;const W=pcv.clientWidth,H=pcv.clientHeight;const s=Math.min(W/plan.w,H/plan.h)*0.96;PV={s,tx:(W-plan.w*s)/2,ty:(H-plan.h*s)/2}}
+const toS=(x,y)=>[x*PV.s+PV.tx,y*PV.s+PV.ty],toP=(x,y)=>[(x-PV.tx)/PV.s,(y-PV.ty)/PV.s];
+function zoomAt(sx,sy,k){const s=Math.max(0.02,Math.min(40,PV.s*k));k=s/PV.s;PV.tx=sx-(sx-PV.tx)*k;PV.ty=sy-(sy-PV.ty)*k;PV.s=s;pDraw()}
+function photoNo(pid){const i=photos.findIndex(p=>p.id===pid);return i<0?'?':i+1}
+function markLabel(m){return m.k==='f'?'F'+photoNo(m.pid):'N'+m.n}
+function pDraw(){
+ const dpr=window.devicePixelRatio||1;pg.setTransform(1,0,0,1,0,0);pg.clearRect(0,0,pcv.width,pcv.height);if(!plan)return;
+ pg.setTransform(dpr*PV.s,0,0,dpr*PV.s,dpr*PV.tx,dpr*PV.ty);pg.imageSmoothingQuality='high';pg.drawImage(plan.img,0,0,plan.w,plan.h);
+ pg.setTransform(dpr,0,0,dpr,0,0);
+ drawOverlay(pg,toS,1,plan);
+ if(trace&&trace.length){pg.save();pg.strokeStyle='#ff5a1f';pg.lineWidth=2.5;pg.setLineDash([7,5]);pg.fillStyle='rgba(255,90,31,.15)';pg.beginPath();
+  trace.forEach(([x,y],i)=>{const [a,b]=toS(x,y);i?pg.lineTo(a,b):pg.moveTo(a,b)});if(trace.length>2)pg.closePath();pg.fill();pg.stroke();pg.setLineDash([]);
+  for(const [x,y] of trace){const [a,b]=toS(x,y);pg.beginPath();pg.arc(a,b,6,0,7);pg.fillStyle='#ff5a1f';pg.fill();pg.strokeStyle='#fff';pg.lineWidth=2;pg.stroke()}pg.restore()}
+ if(scaleTmp){const [a,b]=toS(...scaleTmp);pg.beginPath();pg.arc(a,b,7,0,7);pg.fillStyle='#ffd400';pg.fill();pg.strokeStyle='#111';pg.lineWidth=2;pg.stroke()}
+}
+/* dibuja ambientes y señales; T convierte coordenadas del plano a la superficie de dibujo; u es el tamaño base */
+function drawOverlay(g,T,u,P){
+ for(const a of ambs){if(a.planId!==P.id||!a.ppx)continue;
+  g.save();g.beginPath();a.ppx.forEach(([x,y],i)=>{const [p,q]=T(x,y);i?g.lineTo(p,q):g.moveTo(p,q)});g.closePath();
+  g.fillStyle='rgba(31,79,209,.14)';g.fill();g.strokeStyle='#1f4fd1';g.lineWidth=2*u;g.stroke();
+  let cx=0,cy=0;a.ppx.forEach(([x,y])=>{cx+=x;cy+=y});const [p,q]=T(cx/a.ppx.length,cy/a.ppx.length);
+  const t1=a.name,t2=f2(Math.abs(shoelace(a.poly)))+' m²';g.font=`700 ${12*u}px Roboto,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  const w=Math.max(g.measureText(t1).width,g.measureText(t2).width)+10*u;g.fillStyle='rgba(255,255,255,.9)';g.fillRect(p-w/2,q-17*u,w,34*u);g.fillStyle='#1f4fd1';g.fillText(t1,p,q-7*u);g.font=`400 ${11*u}px Roboto,system-ui,sans-serif`;g.fillText(t2,p,q+8*u);g.restore()}
+ for(const m of P.markers){const [x,y]=T(m.x,m.y),r=14*u,t=markLabel(m);g.save();
+  g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=6*u;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=m.k==='f'?'#ff5a1f':'#1f4fd1';g.fill();g.shadowBlur=0;
+  g.lineWidth=2.5*u;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font=`800 ${(t.length>2?10:12)*u}px Roboto,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,x,y+.5*u);g.restore()}
+}
+function hitMarker(sx,sy){if(!plan)return null;for(let i=plan.markers.length-1;i>=0;i--){const m=plan.markers[i],[x,y]=toS(m.x,m.y);if(Math.hypot(x-sx,y-sy)<22)return m}return null}
+/* gestos: arrastrar, pellizcar, tocar */
+const ptrs=new Map();let gest=null;
+function rel(e){const r=pcv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
+pcv.addEventListener('pointerdown',e=>{if(!plan)return;e.preventDefault();pcv.setPointerCapture(e.pointerId);const p=rel(e);ptrs.set(e.pointerId,p);
+ if(ptrs.size===1){gest={sx:p[0],sy:p[1],tx:PV.tx,ty:PV.ty,moved:false};dragM=ptool==='move'?hitMarker(p[0],p[1]):null}
+ else if(ptrs.size===2){const [a,b]=[...ptrs.values()];gest={pinch:true,d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],s:PV.s,tx:PV.tx,ty:PV.ty,moved:true};dragM=null}});
+pcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gest)return;const p=rel(e);ptrs.set(e.pointerId,p);
+ if(gest.pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  const s=Math.max(0.02,Math.min(40,gest.s*d/gest.d));PV.s=s;PV.tx=m[0]-(gest.m[0]-gest.tx)*s/gest.s;PV.ty=m[1]-(gest.m[1]-gest.ty)*s/gest.s;pDraw();return}
+ const dx=p[0]-gest.sx,dy=p[1]-gest.sy;if(Math.hypot(dx,dy)>7)gest.moved=true;if(!gest.moved)return;
+ if(dragM){const [x,y]=toP(p[0],p[1]);dragM.x=x;dragM.y=y}else{PV.tx=gest.tx+dx;PV.ty=gest.ty+dy}pDraw()});
+const pEnd=e=>{if(!ptrs.has(e.pointerId))return;const p=rel(e);ptrs.delete(e.pointerId);
+ if(gest&&!gest.pinch&&!gest.moved&&e.type==='pointerup')onTap(p[0],p[1]);
+ if(dragM&&gest&&gest.moved)savePlan();
+ if(ptrs.size===0){gest=null;dragM=null}};
+pcv.addEventListener('pointerup',pEnd);pcv.addEventListener('pointercancel',pEnd);
+pcv.addEventListener('wheel',e=>{if(!plan)return;e.preventDefault();const [x,y]=rel(e);zoomAt(x,y,e.deltaY<0?1.15:1/1.15)},{passive:false});
+async function onTap(sx,sy){
+ const hit=hitMarker(sx,sy),[x,y]=toP(sx,sy),inside=x>=0&&y>=0&&x<=plan.w&&y<=plan.h;
+ if(ptool==='move'){if(hit)openMarker(hit);return}
+ if(ptool==='foto'){if(hit){openMarker(hit);return}if(inside)photoMarker(x,y);return}
+ if(ptool==='nota'){if(hit){openMarker(hit);return}if(!inside)return;const t=await ask('Nota en el plano','Ej. Verificar nivel de losa','',true);
+  if(t){const n=Math.max(0,...plan.markers.filter(m=>m.k==='n').map(m=>m.n))+1;plan.markers.push({id:uid(),k:'n',n,x,y,t});savePlan()}return}
+ if(ptool==='escala'){if(!inside)return;if(!scaleTmp){scaleTmp=[x,y];$('phint').textContent='Ahora toca el otro extremo de la medida conocida.';pDraw();return}
+  const d=Math.hypot(x-scaleTmp[0],y-scaleTmp[1]);scaleTmp=null;pDraw();
+  if(d<5){toast('Los dos puntos están muy juntos');return}
+  const s=await ask('Medida real entre los dos puntos, en metros','Ej. 4.00','',false);const v=num(s);
+  if(v>0){plan.ppm=d/v;savePlan();toast(`Escala lista: 1 m = ${f1(plan.ppm)} px`);setPTool('move')}else setPTool('escala');return}
+ if(ptool==='amb'){if(!inside)return;trace.push([x,y]);updTrace();pDraw()}
+}
+function updTrace(){
+ const on=ptool==='amb'&&plan;$('ptrace').hidden=!on;if(!on)return;
+ const n=trace.length,m=trace.map(([x,y])=>[x/plan.ppm,y/plan.ppm]);
+ $('ptInfo').textContent=n<3?`Puntos: ${n}. Marca al menos 3 esquinas.`:`Puntos: ${n} · Área ${f2(Math.abs(shoelace(m)))} m² · Perímetro ${f2(perim(m))} m`;
+ $('ptUndo').disabled=!n;$('ptOk').disabled=n<3;
+}
+$('ptUndo').onclick=()=>{trace.pop();updTrace();pDraw()};
+$('ptNo').onclick=()=>{trace=[];setPTool('move')};
+$('ptOk').onclick=async()=>{
+ const nm=await ask('Nombre del ambiente','Ej. Sala comedor','',false);if(!nm)return;
+ const a=newAmb({name:nm,modo:'plano',planId:plan.id,ppx:trace.slice(),poly:trace.map(([x,y])=>[x/plan.ppm,y/plan.ppm])});
+ ambs.push(a);dbPut('am',a);trace=[];setPTool('move');updPdfBtn();showTab('tMat');openAmb(a,true);
+};
+function photoMarker(x,y){
+ const list=photos.map((p,i)=>`<button class="pick" data-pid="${esc(p.id)}"><img src="${p.url}" alt=""><span>F${i+1} · ${esc(p.meta.tit||'Sin título')}</span></button>`).join('');
+ $('dlg').className='dlg wide';
+ $('dlg').innerHTML=`<h3>Foto en este punto</h3><p class="meta">Toma una foto nueva o vincula una del levantamiento.</p>
+ <div class="acts" style="justify-content:flex-start"><button class="btn pri" id="mkCam">Tomar foto nueva</button><button class="btn" id="mkGal">Elegir de la galería</button></div>
+ ${photos.length?`<label>Fotos del levantamiento</label><div class="picks">${list}</div>`:''}
+ <div class="acts"><button class="btn" id="aNo">Cancelar</button></div>`;
+ $('ov').classList.add('on');const close=()=>{$('ov').classList.remove('on');$('dlg').className='dlg'};
+ const link=pid=>{plan.markers.push({id:uid(),k:'f',x,y,pid});savePlan()};
+ const fresh=inp=>{onNewPhoto=p=>{if(!p.meta.ubi){p.meta.ubi='Plano: '+plan.name;store(p)}link(p.id)};close();$(inp).click()};
+ $('mkCam').onclick=()=>fresh('fCam');$('mkGal').onclick=()=>fresh('fGal');$('aNo').onclick=close;
+ $('dlg').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{link(b.dataset.pid);close()});
+}
+function openMarker(m){
+ $('dlg').className='dlg';
+ if(m.k==='f'){const p=photos.find(q=>q.id===m.pid);
+  $('dlg').innerHTML=`<h3>${p?'F'+photoNo(m.pid)+' · '+esc(p.meta.tit||'Sin título'):'Foto no encontrada'}</h3>${p?`<img src="${p.url}" alt="" style="max-height:40vh;object-fit:contain;width:100%"><p class="meta">${esc(p.meta.obs||'Sin observaciones todavía')}</p>`:'<p class="meta">La foto vinculada fue eliminada.</p>'}
+  <div class="acts"><button class="btn" id="mkRm">Quitar señal</button><button class="btn" id="aNo">Cerrar</button>${p?'<button class="btn pri" id="mkGo">Abrir foto y notas</button>':''}</div>`;
+  if(p)$('mkGo').onclick=()=>{$('ov').classList.remove('on');showTab('tLev');select(p)};
+ }else{
+  $('dlg').innerHTML=`<h3>Nota N${m.n}</h3><textarea id="mkT">${esc(m.t)}</textarea>
+  <div class="acts"><button class="btn" id="mkRm">Eliminar</button><button class="btn" id="aNo">Cerrar</button><button class="btn pri" id="mkSv">Guardar</button></div>`;
+  $('mkSv').onclick=()=>{m.t=$('mkT').value.trim();$('ov').classList.remove('on');savePlan()};
+ }
+ $('ov').classList.add('on');$('aNo').onclick=()=>$('ov').classList.remove('on');
+ $('mkRm').onclick=()=>{plan.markers=plan.markers.filter(x=>x!==m);$('ov').classList.remove('on');savePlan()};
+}
+function markList(){
+ const ms=plan?plan.markers:[];$('pmEmpty').hidden=ms.length>0||!plan;
+ $('pmList').innerHTML=ms.map((m,i)=>{const p=m.k==='f'?photos.find(q=>q.id===m.pid):null;
+  return `<li><button data-i="${i}"><span class="badge" style="background:${m.k==='f'?'#ff5a1f':'#1f4fd1'}">${markLabel(m)}</span><span>${esc(m.k==='f'?(p?(p.meta.tit||'Foto sin título'):'Foto eliminada'):m.t)}</span></button></li>`}).join('');
+}
+$('pmList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=plan.markers[+b.dataset.i];
+ const W=pcv.clientWidth,H=pcv.clientHeight;PV.tx=W/2-m.x*PV.s;PV.ty=H/2-m.y*PV.s;pDraw();openMarker(m)});
+/* subir plano */
+$('plAdd').onclick=$('plAdd2').onclick=()=>$('fPlan').click();
+$('fPlan').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))await importPdf(f);else await importImg(f)}
+ catch(err){busy(null);toast(navigator.onLine?'No se pudo abrir el archivo':'Para abrir PDF la primera vez necesitas internet')}};
+function busy(msg){if(!msg){$('ov').classList.remove('on');return}$('dlg').className='dlg';$('dlg').innerHTML=`<h3>${esc(msg)}</h3><p class="meta">Un momento…</p>`;$('ov').classList.add('on')}
+async function addPlan(name,blob,w,h){
+ const p={id:uid(),name,blob,w,h,markers:[],ppm:0,created:Date.now()};p.url=URL.createObjectURL(blob);p.img=await loadImg(p.url);
+ plans.push(p);dbPut('pl',p);plFill();plSel(p);updPdfBtn();
+}
+async function importImg(f){busy('Cargando plano…');const u=URL.createObjectURL(f),im=await loadImg(u);
+ const k=Math.min(1,3200/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+ const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));busy(null);await addPlan(f.name.replace(/\.[^.]+$/,''),b,w,h)}
+const PDFJS_V='6.2.108',PDFJS_CDN=`https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_V}/legacy/build/`;
+let pdfjsP=null;
+function getPdfjs(){
+ if(pdfjsP)return pdfjsP;
+ pdfjsP=(async()=>{let err;for(const base of [new URL('lib/',location.href).href,PDFJS_CDN]){
+  try{const lib=await import(base+'pdf.min.mjs');
+   const wr=await fetch(base+'pdf.worker.min.mjs');if(!wr.ok)throw new Error('worker');
+   const wu=URL.createObjectURL(new Blob([await wr.text()],{type:'text/javascript'}));
+   try{lib.GlobalWorkerOptions.workerPort=new Worker(wu,{type:'module'})}catch(e){lib.GlobalWorkerOptions.workerSrc=wu}
+   return lib}catch(e){err=e}}throw err})();
+ pdfjsP.catch(()=>{pdfjsP=null});return pdfjsP;
+}
+function pageList(s,n){if(/tod/i.test(s))return Array.from({length:n},(_,i)=>i+1);const out=new Set();
+ for(const part of String(s).split(/[,; ]+/)){const m=part.match(/^(\d+)\s*-\s*(\d+)$/);if(m){for(let i=+m[1];i<=+m[2];i++)if(i>=1&&i<=n)out.add(i)}else{const v=parseInt(part);if(v>=1&&v<=n)out.add(v)}}
+ return[...out].sort((a,b)=>a-b)}
+async function importPdf(f){
+ busy('Abriendo PDF…');const lib=await getPdfjs();
+ const doc=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
+ let pages=[1];
+ if(doc.numPages>1){busy(null);const s=await ask(`El PDF tiene ${doc.numPages} páginas. ¿Cuáles quieres como planos?`,'Ej. 1, 3-4  o  todas',doc.numPages<=4?'todas':'1',false);if(!s)return;pages=pageList(s,doc.numPages);if(!pages.length)return}
+ const base=f.name.replace(/\.pdf$/i,'');
+ for(const k of pages){busy(`Preparando página ${k}…`);const page=await doc.getPage(k),v1=page.getViewport({scale:1});
+  const sc=Math.min(3200/Math.max(v1.width,v1.height),Math.sqrt(9e6/(v1.width*v1.height))),vp=page.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:g,canvas:c,viewport:vp}).promise;
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
+  await addPlan(base+(pages.length>1||doc.numPages>1?' · pág. '+k:''),b,c.width,c.height)}
+ busy(null);toast(pages.length>1?`${pages.length} planos agregados`:'Plano agregado');
+}
+async function delPlan(){if(!plan)return;const ok=await new Promise(r=>{$('dlg').className='dlg';$('dlg').innerHTML=`<h3>¿Eliminar el plano «${esc(plan.name)}»?</h3><p class="meta">Se borran sus señales y notas. Las fotos se quedan en el levantamiento.</p><div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Eliminar</button></div>`;$('ov').classList.add('on');$('aNo').onclick=()=>{$('ov').classList.remove('on');r(false)};$('aOk').onclick=()=>{$('ov').classList.remove('on');r(true)}});
+ if(!ok)return;dbDel('pl',plan.id);plans=plans.filter(p=>p!==plan);plFill();plSel(plans[plans.length-1]||null);updPdfBtn();planInfo()}
+async function renPlan(){if(!plan)return;const s=await ask('Nombre del plano','Ej. Planta baja',plan.name,false);if(s){plan.name=s;plFill();savePlan()}}
+$('plMore').onclick=()=>{if(!plan)return;$('dlg').className='dlg';$('dlg').innerHTML=`<h3>${esc(plan.name)}</h3><p class="meta">${plan.markers.length} señales · ${plan.ppm?'escala calibrada':'sin escala'}</p><div class="acts" style="justify-content:flex-start"><button class="btn" id="mRen">Renombrar</button><button class="btn" id="mScl">Calibrar escala</button><button class="btn" id="mDel">Eliminar plano</button></div><div class="acts"><button class="btn pri" id="aNo">Cerrar</button></div>`;
+ $('ov').classList.add('on');const c=()=>$('ov').classList.remove('on');$('aNo').onclick=c;$('mRen').onclick=()=>{c();renPlan()};$('mDel').onclick=()=>{c();delPlan()};$('mScl').onclick=()=>{c();setPTool('escala')}};
+/* desde el levantamiento: en qué plano está la foto */
+function planInfo(){const box=$('nPlan');if(!box)return;if(!cur){box.innerHTML='';return}
+ const hits=[];plans.forEach(p=>p.markers.forEach(m=>{if(m.k==='f'&&m.pid===cur.id)hits.push([p,m])}));
+ box.innerHTML=hits.map(([p,m],i)=>`<button class="btn" data-h="${i}">Ver en plano: ${esc(p.name)}</button>`).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const [p,m]=hits[+b.dataset.h];showTab('tPla');plSel(p);
+  requestAnimationFrame(()=>{PV.s=Math.max(PV.s,1);const W=pcv.clientWidth,H=pcv.clientHeight;PV.tx=W/2-m.x*PV.s;PV.ty=H/2-m.y*PV.s;pDraw()})});
+}
+
+/* ================= MATERIALES ================= */
+let ambs=[];
+const FMTS=[[60,60,4],[60,120,2],[80,80,3],[30,60,8],[45,45,8],[50,50,6],[20,120,6],[120,120,1],[33,33,9]];
+const PATS=['Recto','Trabado a 1/2','Trabado a 1/3'];
+const adhDef=(a,b)=>{const m=Math.max(a,b);return m<=30?4:m<=45?5:m<=60?6:8};
+function newAmb(o){return Object.assign({id:uid(),created:Date.now(),name:'Ambiente',sup:'piso',modo:'rect',L:4,A:3,alt:2.4,panos:'3.00x2.40',vanos:'',puertas:0.9,fa:60,fb:60,esp:9,junta:2,ppc:4,pat:0,res:5,adh:6,saco:25,mort:5,zoc:0,minc:0},o)}
+const parseList=(s,n)=>String(s||'').split(/[;\n]+/).map(t=>t.trim()).filter(Boolean).map(t=>t.split(/\s*[x×*X]\s*/).map(num)).filter(v=>v.length>=2&&v[0]>0&&v[1]>0).map(v=>n===3?[v[0],v[1],v[2]>0?Math.round(v[2]):1]:[v[0],v[1]]);
+function calcAmb(a){
+ const A=a.fa/100,B=a.fb/100,J=a.junta/1000,S=[],lays=[];let area=0,bruta=0,per=0,saved=0;
+ S.push(`Pieza de ${a.fa} × ${a.fb} cm con junta de ${a.junta} mm → módulo de colocación ${f1(a.fa+a.junta/10)} × ${f1(a.fb+a.junta/10)} cm. Área de una pieza = ${f2(A)} × ${f2(B)} = ${f3(A*B)} m².`);
+ if(a.sup==='piso'){
+  const plano=a.modo==='plano'&&a.poly;const poly=plano?a.poly:[[0,0],[a.L,0],[a.L,a.A],[0,a.A]];
+  area=bruta=Math.abs(shoelace(poly));per=perim(poly);
+  if(plano){const pl=plans.find(p=>p.id===a.planId);S.push(`Área medida en el plano${pl?' «'+pl.name+'»':''} con ${poly.length} esquinas (área de un polígono por coordenadas) = ${f2(area)} m². Perímetro = ${f2(per)} m. Lados: ${edgesOf(poly).map(f2).join(' + ')} m.`)}
+  else S.push(`Área = ${f2(a.L)} m × ${f2(a.A)} m = ${f2(area)} m². Perímetro = 2 × (${f2(a.L)} + ${f2(a.A)}) = ${f2(per)} m.`);
+  lays.push(optimize(poly,A,B,J,+a.pat,true,a.minc/100));
+ }else{
+  const panos=a.modo==='plano'&&a.poly?edgesOf(a.poly).map(l=>[l,a.alt]):parseList(a.panos,2);
+  for(const [w,h] of panos){bruta+=w*h;lays.push(optimize([[0,0],[w,0],[w,h],[0,h]],A,B,J,+a.pat,false,a.minc/100))}
+  per=panos.reduce((s,[w])=>s+w,0);
+  S.push(`Paños de pared (ancho × alto): ${panos.map(([w,h])=>f2(w)+' × '+f2(h)).join(' + ')} = ${f2(bruta)} m² brutos.`);
+  const vanos=parseList(a.vanos,3);let vA=0;
+  if(vanos.length&&lays.length){const L0=lays[0];
+   for(const [w,h,n] of vanos){vA+=w*h*n;saved+=n*Math.floor((w+J)/(L0.tw+J))*Math.floor((h+J)/(L0.th+J))}
+   S.push(`Vanos descontados: ${vanos.map(([w,h,n])=>`${n} × (${f2(w)} × ${f2(h)})`).join(' + ')} = ${f2(vA)} m². Piezas enteras que no se colocan dentro de los vanos (aproximado) = ${saved}.`)}
+  area=bruta-vA;S.push(`Área neta a revestir = ${f2(bruta)} − ${f2(vA)} = ${f2(area)} m².`);
+ }
+ let full=0,cut=0,rem=0,tot=0,evals=0,minCut=Infinity;
+ for(const L of lays){full+=L.nFull;cut+=L.nCut;rem+=L.fromRem;tot+=L.total;evals+=L.evals;minCut=Math.min(minCut,L.minCut)}
+ tot=Math.max(0,tot-saved);
+ S.push(`Se probaron ${evals} disposiciones (2 orientaciones × distintos puntos de inicio${+a.pat?', patrón '+PATS[a.pat].toLowerCase():''}) y se eligió la que usa menos piezas; a igualdad, la de cortes más grandes${a.minc>0?`, sin cortes menores a ${a.minc} cm`:''}.`);
+ S.push(`Piezas enteras = ${full}. Piezas con corte = ${cut}; ${rem} de esos cortes salen del sobrante de otra pieza cortada (se descuentan 3 mm por corte de disco).`);
+ S.push(`Piezas necesarias = ${full} + ${cut} − ${rem}${saved?' − '+saved:''} = ${tot}.`);
+ const buy=Math.ceil(tot*(1+a.res/100));S.push(`Reserva por roturas ${a.res} %: ${tot} × ${f2(1+a.res/100)} = ${f2(tot*(1+a.res/100))} → ${buy} piezas.`);
+ let zml=0,zp=0;
+ if(a.sup==='piso'&&a.zoc>0){zml=Math.max(0,per-a.puertas);const lg=Math.max(A,B),sh=Math.min(A,B),n=Math.floor((sh*100)/(a.zoc+0.3));
+  if(n>0){zp=Math.ceil(zml/(n*lg));S.push(`Zócalo h = ${a.zoc} cm: ${f2(per)} − ${f2(a.puertas)} (puertas) = ${f2(zml)} ml. De cada pieza salen ${n} tiras de ${f1(lg*100)} cm (corte de 3 mm) = ${f2(n*lg)} ml por pieza → ${zml>0?`${f2(zml)} ÷ ${f2(n*lg)} = `:''}${zp} piezas.`)}
+  else S.push(`Zócalo: la altura de ${a.zoc} cm es mayor que el ancho de la pieza; no se puede cortar de este formato.`)}
+ const piezas=buy+zp,cajas=Math.ceil(piezas/a.ppc),m2c=a.ppc*A*B,m2=cajas*m2c,mc=tot*A*B,desp=mc>0?(mc-area)/mc*100:0;
+ S.push(`Total a comprar = ${buy}${zp?' + '+zp+' (zócalo)':''} = ${piezas} piezas ÷ ${a.ppc} por caja = ${f2(piezas/a.ppc)} → ${cajas} cajas × ${f3(m2c)} m²/caja = ${f2(m2)} m².`);
+ S.push(`Desperdicio por cortes = (${tot} × ${f3(A*B)} − ${f2(area)}) ÷ (${tot} × ${f3(A*B)}) = ${f1(desp)} %. Lo que sobra al comprar (reserva y cajas completas) = ${f2(m2-mc-zp*A*B)} m²${zp?'; el zócalo usa '+f2(zp*A*B)+' m²':''}.`);
+ const adh=area*a.adh,sacos=Math.ceil(adh/a.saco);
+ S.push(`Adhesivo = ${f2(area)} m² × ${f1(a.adh)} kg/m² = ${f1(adh)} kg → ${sacos} sacos de ${a.saco} kg. (Consumo de referencia según el tamaño de la pieza; confirma con la ficha técnica del adhesivo que uses.)`);
+ const Am=a.fa*10,Bm=a.fb*10,cb=(Am+Bm)/(Am*Bm)*a.esp*a.junta*1.6,boq=cb*area*1.1;
+ S.push(`Boquilla: consumo = (A + B) ÷ (A × B) × espesor × junta × 1,6 = (${Am} + ${Bm}) ÷ (${Am} × ${Bm}) × ${a.esp} × ${a.junta} × 1,6 = ${f3(cb)} kg/m² (A, B, espesor y junta en mm; 1,6 kg/dm³ densidad de referencia). × ${f2(area)} m² × 1,10 (10 % pérdidas) = ${f1(boq)} kg.`);
+ const m3=area*a.mort/100;
+ if(a.mort>0)S.push(`${a.sup==='piso'?'Contrapiso / masillado':'Mortero'} = ${f2(area)} m² × ${f2(a.mort/100)} m = ${f3(m3)} m³.`);
+ return{area,bruta,per,lays,full,cut,rem,tot,buy,zml,zp,piezas,cajas,m2,m2c,desp,adh,sacos,boq,m3,minCut,steps:S};
+}
+function res(a){const k=JSON.stringify(a,(key,v)=>key==='_c'?undefined:v);if(!a._c||a._c.k!==k)a._c={k,r:calcAmb(a)};return a._c.r}
+function layText(a,r){
+ return r.lays.map((L,i)=>{const e=edgeCuts(L),cm=v=>f1(v*100)+' cm',lg=Math.max(L.tw,L.th)*100,dir=L.tw>=L.th?'a lo largo':'a lo ancho';
+  const pre=a.sup==='pared'?`Paño ${i+1} (${f2(L.W)} × ${f2(L.H)} m): `:'';
+  const ori=Math.abs(L.tw-L.th)<1e-9?'':`lado de ${f1(lg)} cm ${a.sup==='pared'?(L.tw>=L.th?'horizontal':'vertical'):dir+' del lado de '+f2(L.W)+' m'}; `;
+  const ed=a.sup==='pared'?`primera hilada desde el piso ${cm(e.b)}, última hilada ${cm(e.t)}; pieza junto a la esquina izquierda ${cm(e.l)} y a la derecha ${cm(e.r)}`
+   :`piezas junto al lado inicial ${cm(e.l)} y al lado opuesto ${cm(e.r)}; primera fila ${cm(e.b)} y última ${cm(e.t)}`;
+  return pre+ori+ed+(a.sup==='piso'&&a.modo==='plano'?' (medidas respecto al rectángulo que envuelve el ambiente, tomando como base su lado más largo)':'')+'.'});
+}
+/* dibujo de la colocación */
+function drawLays(g,r,W,H,dark){
+ const gap=0.3,sw=r.lays.reduce((s,L)=>s+L.W,0)+gap*(r.lays.length-1),mh=Math.max(...r.lays.map(L=>L.H),0.01);
+ const s=Math.min((W-16)/sw,(H-16)/mh);let ox=(W-sw*s)/2;
+ for(const L of r.lays){const oy=(H+mh*s)/2;const T=([x,y])=>[ox+x*s,oy-y*s];
+  for(const t of L.tiles){g.beginPath();t.cp.forEach((p,i)=>{const [a,b]=T(p);i?g.lineTo(a,b):g.moveTo(a,b)});g.closePath();
+   g.fillStyle=t.k===0?(dark?'#3a3d38':'#e6e0d4'):(dark?'#7a3a22':'#ffc7b0');g.fill();g.strokeStyle=dark?'#141513':'#fff';g.lineWidth=Math.max(.6,L.j*s);g.stroke()}
+  g.beginPath();L.poly.forEach((p,i)=>{const [a,b]=T(p);i?g.lineTo(a,b):g.moveTo(a,b)});g.closePath();g.strokeStyle=dark?'#ecebe6':'#1b1d1a';g.lineWidth=2;g.stroke();
+  ox+=(L.W+gap)*s}
+}
+const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function mRender(){
+ const box=$('mList');$('mEmpty').hidden=ambs.length>0;
+ box.innerHTML=ambs.map((a,i)=>{const r=res(a);
+  return `<article class="card"><div class="ch"><h3>${esc(a.name)}</h3><span class="meta">${a.sup==='piso'?'Piso':'Pared'} · ${a.fa}×${a.fb} cm · ${PATS[a.pat]}</span></div>
+  <canvas data-c="${i}" height="200"></canvas>
+  <div class="leg"><i class="lf"></i>Pieza entera <i class="lc"></i>Pieza cortada</div>
+  <div class="kv"><span>Área neta</span><b>${f2(r.area)} m²</b><span>Piezas necesarias (con cortes)</span><b>${r.tot}</b><span>A comprar con ${a.res} % de reserva${r.zp?' + zócalo':''}</span><b class="big">${r.piezas} pzs · ${r.cajas} cajas</b>
+  <span>m² a comprar</span><b>${f2(r.m2)} m²</b><span>Desperdicio por cortes</span><b>${f1(r.desp)} %</b>
+  <span>Adhesivo</span><b>${f1(r.adh)} kg · ${r.sacos} sacos</b><span>Boquilla</span><b>${f1(r.boq)} kg</b>
+  ${a.mort>0?`<span>${a.sup==='piso'?'Contrapiso':'Mortero'} (${a.mort} cm)</span><b>${f3(r.m3)} m³</b>`:''}
+  ${r.zml?`<span>Zócalo ${a.zoc} cm</span><b>${f2(r.zml)} ml · ${r.zp} pzs</b>`:''}
+  <span>Perímetro</span><b>${f2(r.per)} m</b></div>
+  ${r.minCut<0.1&&r.tot>0?`<p class="warn">El corte más pequeño mide ${f1(r.minCut*100)} cm. Si prefieres evitar tiras tan delgadas, edita el ambiente y pon un corte mínimo (por ejemplo 10 cm).</p>`:''}
+  <details><summary>Cómo colocar</summary><ul>${layText(a,r).map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+  <details><summary>Ver cálculo paso a paso</summary><ol>${r.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>
+  <div class="acts" style="justify-content:flex-start"><button class="btn" data-ed="${i}">Editar</button><button class="btn" data-du="${i}">Duplicar</button><button class="btn" data-rm="${i}">Eliminar</button></div></article>`}).join('');
+ box.querySelectorAll('canvas[data-c]').forEach(c=>{const r=res(ambs[+c.dataset.c]),dpr=window.devicePixelRatio||1,W=c.clientWidth||300,H=200;c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);drawLays(g,r,W,H,isDark())});
+ mTotals();
+}
+function mTotals(){
+ if(!ambs.length){$('mTot').innerHTML='';return}
+ const G={};for(const a of ambs){const r=res(a),k=`${a.fa}×${a.fb}`;G[k]=G[k]||{k,ppc:a.ppc,m2c:r.m2c,area:0,pz:0,adh:0,boq:0,m3:0,sacoKg:a.saco};const o=G[k];o.area+=r.area;o.pz+=r.piezas;o.adh+=r.adh;o.boq+=r.boq;o.m3+=r.m3}
+ const rows=Object.values(G);let adh=0,boq=0,m3=0;rows.forEach(o=>{adh+=o.adh;boq+=o.boq;m3+=o.m3});
+ $('mTot').innerHTML=`<h3>Resumen para comprar</h3><div class="scroll"><table><thead><tr><th>Formato</th><th>Área neta</th><th>Piezas</th><th>Cajas</th><th>m² a comprar</th></tr></thead><tbody>
+ ${rows.map(o=>{const cj=Math.ceil(o.pz/o.ppc);return `<tr><td>${esc(o.k)} cm</td><td>${f2(o.area)} m²</td><td>${o.pz}</td><td>${cj}</td><td>${f2(cj*o.m2c)} m²</td></tr>`}).join('')}</tbody></table></div>
+ <p>Adhesivo ${f1(adh)} kg · Boquilla ${f1(boq)} kg · Contrapiso / mortero ${f3(m3)} m³</p><p class="meta">Las cajas se calculan sobre el total de piezas de cada formato (sumando todos los ambientes).</p>`;
+}
+$('mList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ed)openAmb(ambs[+b.dataset.ed],false);
+ if(b.dataset.du){const s=ambs[+b.dataset.du],c=newAmb({...JSON.parse(JSON.stringify({...s,_c:undefined})),id:uid(),created:Date.now(),name:s.name+' (copia)'});ambs.push(c);dbPut('am',c);mRender()}
+ if(b.dataset.rm){const a=ambs[+b.dataset.rm];ambs.splice(+b.dataset.rm,1);dbDel('am',a.id);mRender();pDraw();updPdfBtn();toast('Ambiente eliminado')}});
+$('mAdd').onclick=$('mAdd2').onclick=()=>openAmb(newAmb({name:'Ambiente '+(ambs.length+1)}),true);
+$('mPlan').onclick=()=>{showTab('tPla');if(!plans.length){toast('Sube primero un plano');return}setPTool(plan&&plan.ppm?'amb':'escala')};
+function openAmb(a,isNew){
+ const fmtOpts=FMTS.map(([x,y])=>`<option value="${x}x${y}">${x} × ${y} cm</option>`).join('')+'<option value="otro">Otro formato…</option>';
+ const curF=FMTS.some(([x,y])=>x===a.fa&&y===a.fb)?`${a.fa}x${a.fb}`:'otro';
+ const I=(id,lab,v,extra='')=>`<div><label for="${id}">${lab}</label><input id="${id}" inputmode="decimal" value="${esc(v)}" ${extra}></div>`;
+ $('dlg').className='dlg wide';
+ $('dlg').innerHTML=`<h3>${isNew?'Nuevo ambiente':'Editar ambiente'}</h3>
+ <div class="grid2"><div><label for="eN">Nombre</label><input id="eN" value="${esc(a.name)}"></div>
+ <div><label for="eS">Superficie</label><select id="eS"><option value="piso">Piso</option><option value="pared">Pared (revestimiento)</option></select></div></div>
+ <div id="eMed"></div>
+ <h4>Porcelanato</h4>
+ <div class="grid2"><div><label for="eF">Formato</label><select id="eF">${fmtOpts}</select></div>
+ <div><label for="eP">Patrón de colocación</label><select id="eP">${PATS.map((p,i)=>`<option value="${i}">${p}</option>`).join('')}</select></div>
+ ${I('eFa','Lado A (cm)',a.fa)}${I('eFb','Lado B (cm)',a.fb)}
+ ${I('eJ','Junta (mm)',a.junta)}${I('eE','Espesor de la pieza (mm)',a.esp)}
+ ${I('ePc','Piezas por caja (ver la caja)',a.ppc)}${I('eR','Reserva por roturas (%)',a.res)}
+ ${I('eMc','Evitar cortes menores a (cm, 0 = sin límite)',a.minc)}</div>
+ <h4>Otros materiales</h4>
+ <div class="grid2">${I('eAd','Adhesivo (kg/m²)',a.adh)}${I('eSa','Saco de adhesivo (kg)',a.saco)}
+ ${I('eM','Contrapiso o mortero, espesor (cm; 0 = no)',a.mort)}<div id="eZw">${I('eZ','Zócalo, altura (cm; 0 = no)',a.zoc)}</div></div>
+ <div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Calcular y guardar</button></div>`;
+ $('ov').classList.add('on');
+ $('eS').value=a.sup;$('eF').value=curF;$('eP').value=a.pat;
+ const med=()=>{const sup=$('eS').value,hasPoly=!!a.poly;
+  const modos=sup==='piso'?[['rect','Rectángulo: largo × ancho']]:[['panos','Paños: ancho × alto']];if(hasPoly)modos.push(['plano','Medido en el plano']);
+  const m=modos.some(x=>x[0]===a.modo)?a.modo:modos[0][0];
+  $('eMed').innerHTML=`<h4>Medidas</h4><div class="grid2"><div><label for="eMo">Cómo se mide</label><select id="eMo">${modos.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div><div></div></div><div id="eMf"></div>`;
+  $('eMo').value=m;const flds=()=>{const mo=$('eMo').value;let h='';
+   if(mo==='rect')h=`<div class="grid2">${I('eL','Largo (m)',a.L)}${I('eA','Ancho (m)',a.A)}${I('ePu','Ancho de puertas sin zócalo (m)',a.puertas)}</div>`;
+   if(mo==='panos')h=`<label for="ePa">Paños (ancho × alto en m, separados por punto y coma)</label><input id="ePa" value="${esc(a.panos)}" placeholder="3.20x2.40; 4.10x2.40">`;
+   if(mo==='plano')h=`<p class="meta">Polígono medido en el plano: ${f2(Math.abs(shoelace(a.poly)))} m², perímetro ${f2(perim(a.poly))} m, ${a.poly.length} esquinas.</p>`+(sup==='pared'?`<div class="grid2">${I('eH','Altura del revestimiento (m)',a.alt)}</div><p class="meta">Cada lado del polígono se toma como un paño de pared.</p>`:`<div class="grid2">${I('ePu','Ancho de puertas sin zócalo (m)',a.puertas)}</div>`);
+   if(sup==='pared')h+=`<label for="eV">Vanos a descontar: ancho × alto × cantidad (m)</label><input id="eV" value="${esc(a.vanos)}" placeholder="0.90x2.10x1; 1.20x1.00x2">`;
+   $('eMf').innerHTML=h};
+  $('eMo').onchange=flds;flds();$('eZw').hidden=sup!=='piso'};
+ med();$('eS').onchange=med;
+ const fset=()=>{const v=$('eF').value,o=v==='otro';$('eFa').disabled=$('eFb').disabled=!o;if(!o){const [x,y]=v.split('x').map(Number),f=FMTS.find(q=>q[0]===x&&q[1]===y);$('eFa').value=x;$('eFb').value=y;$('ePc').value=f[2];$('eAd').value=adhDef(x,y)}};
+ $('eF').onchange=fset;$('eFa').disabled=$('eFb').disabled=curF!=='otro';
+ $('aNo').onclick=()=>{$('ov').classList.remove('on');$('dlg').className='dlg'};
+ $('aOk').onclick=()=>{
+  const g=id=>$(id)?$(id).value:undefined;
+  const o={name:g('eN').trim()||'Ambiente',sup:g('eS'),modo:g('eMo'),fa:num(g('eFa')),fb:num(g('eFb')),junta:Math.max(0,num(g('eJ'))),esp:num(g('eE'))||9,
+   ppc:Math.max(1,Math.round(num(g('ePc')))),res:Math.max(0,num(g('eR'))),minc:Math.max(0,num(g('eMc'))),pat:+g('eP'),adh:Math.max(0,num(g('eAd'))),saco:num(g('eSa'))||25,mort:Math.max(0,num(g('eM'))),zoc:Math.max(0,num(g('eZ')))};
+  if(g('eL')!==undefined){o.L=num(g('eL'));o.A=num(g('eA'))}if(g('ePu')!==undefined)o.puertas=Math.max(0,num(g('ePu')));
+  if(g('ePa')!==undefined)o.panos=g('ePa');if(g('eV')!==undefined)o.vanos=g('eV');if(g('eH')!==undefined)o.alt=num(g('eH'));
+  if(o.fa<=0||o.fb<=0){toast('Revisa el formato de la pieza');return}
+  if(o.modo==='rect'&&(o.L<=0||o.A<=0)){toast('Escribe el largo y el ancho');return}
+  if(o.modo==='panos'&&!parseList(o.panos,2).length){toast('Escribe al menos un paño, por ejemplo 3.20x2.40');return}
+  Object.assign(a,o);if(isNew&&!ambs.includes(a))ambs.push(a);dbPut('am',a);
+  $('ov').classList.remove('on');$('dlg').className='dlg';mRender();pDraw();updPdfBtn();
+  setTimeout(()=>{const c=$('mList').querySelectorAll('.card')[ambs.indexOf(a)];if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);
+ };
+}
+/* calienta el lector de PDF para poder usarlo sin internet después */
+setTimeout(async()=>{try{if(!navigator.onLine||!window.caches)return;const u=PDFJS_CDN+'pdf.worker.min.mjs';if(!(await caches.match(u))){await fetch(PDFJS_CDN+'pdf.min.mjs');await fetch(u)}}catch(e){}},6000);
+
 /* Funcionar sin internet */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* Pedir al navegador que no borre las fotos guardadas */
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 document.fonts&&document.fonts.ready.then(draw);
 select(null);
+try{const t=localStorage.getItem('arqnotes-tab');if(t&&$(t))showTab(t)}catch(e){}
 }
 </script>
 </body>
