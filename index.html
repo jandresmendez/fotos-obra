@@ -72,6 +72,14 @@ canvas{display:block;touch-action:none;cursor:crosshair;box-shadow:0 6px 24px #0
 .th img{width:100%;height:76px;object-fit:cover;display:block}
 .th span{display:block;font-size:12px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .th[aria-current=true]{border-color:var(--acc)}
+.th.add{display:grid;place-items:center;align-content:center;gap:4px;min-height:100px;border:2px dashed var(--acc);color:var(--acc);font-weight:800;font-size:14px;text-align:center;background:none}
+.th.add b{font-size:30px;line-height:1}
+.th .no{position:absolute;margin:4px;background:#000a;color:#fff;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}
+.th{position:relative}
+.fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;grid-column:1/-1}
+.fbar .sp{flex:1}.fbar b{font-size:16px}
+.fbar .nv{min-width:44px;padding:0 10px}
+.fbar #fPos{min-width:56px;text-align:center}
 aside{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;align-self:start}
 aside h2{margin:0 0 10px;font-size:20px;font-weight:800}
 label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
@@ -125,6 +133,7 @@ textarea{min-height:90px;resize:vertical}
 .pzoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:22px;font-weight:700;display:grid;place-items:center;box-shadow:0 2px 8px #0003}
 .phint{position:absolute;left:10px;right:10px;bottom:10px;font-size:13px;color:#fff;background:#000a;padding:6px 10px;border-radius:8px;pointer-events:none;width:fit-content;max-width:calc(100% - 20px)}
 .phint:empty{display:none}
+.lnend{position:absolute;left:10px;top:10px;box-shadow:0 2px 8px #0004}
 .ptrace{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:10px}
 .ptrace[hidden]{display:none}
 .sub{margin:6px 0 0;font-size:17px}
@@ -183,7 +192,7 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 .tot th:first-child,.tot td:first-child{text-align:left}
 .tot th{font-size:13px;color:var(--mut);font-weight:600}
 .scroll{overflow-x:auto}
-@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.pwrap{padding-top:10px;gap:8px}.ptools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.ptools .tool{flex-direction:column;height:54px;padding:2px;gap:2px;font-size:11px;line-height:1.1;text-align:center}.pstage{height:max(360px,calc(100dvh - 250px))}.pbar .btn{padding:0 12px}}
 </style>
 </head>
 <body>
@@ -206,6 +215,8 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 <div class="pane" id="tLev">
 <main>
  <section>
+  <div class="fbar"><b id="fCount">Fotos (0)</b><span class="sp"></span><button class="btn nv" id="fPrev" aria-label="Foto anterior">◀</button><span id="fPos" class="meta">—</span><button class="btn nv" id="fNext" aria-label="Foto siguiente">▶</button><button class="btn pri" id="fAdd">+ Añadir fotos</button></div>
+  <div class="strip" id="strip" aria-label="Fotos tomadas"></div>
   <div class="work">
    <div class="rail" id="rail"></div>
    <div class="col">
@@ -227,7 +238,6 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
     </div>
    </div>
   </div>
-  <div class="strip" id="strip" aria-label="Fotos tomadas"></div>
  </section>
 
  <aside id="notes">
@@ -269,6 +279,7 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
     <button class="btn pri" id="plAdd2">Subir plano</button>
    </div>
    <div class="phint" id="phint"></div>
+   <button class="btn pri lnend" id="lnEnd" hidden>Terminar línea</button>
    <div class="pzoom" id="pzoom" hidden><button id="pzIn" aria-label="Acercar">+</button><span id="pzPct">100 %</span><button id="pzOut" aria-label="Alejar">−</button><button id="pzFit" aria-label="Ver plano completo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
   </div>
   <div class="ptrace" id="ptrace" hidden><span id="ptInfo"></span><span class="sp"></span><button class="btn" id="ptUndo">Deshacer punto</button><button class="btn" id="ptNo">Cancelar</button><button class="btn pri" id="ptOk">Terminar</button></div>
@@ -330,13 +341,14 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ICON={
  pen:'<path d="M4 20c4-1 5-6 8-9s6-4 8-7"/>',
  arrow:'<path d="M4 20 20 4m0 0h-8m8 0v8"/>',
+ line:'<path d="M4 20 20 4"/>',
  rect:'<rect x="4" y="6" width="16" height="12"/>',
  ell:'<ellipse cx="12" cy="12" rx="9" ry="6.5"/>',
  dim:'<path d="M3 15h18M3 11v8M21 11v8"/><path d="M9 8h6" stroke-width="1.5"/>',
  text:'<path d="M5 6h14M12 6v13"/>',
  pin:'<circle cx="12" cy="10" r="6"/><path d="M12 16v5"/>'
 };
-const TOOLS=[['pen','Lápiz'],['arrow','Flecha'],['rect','Recuadro'],['ell','Círculo'],['dim','Cota'],['text','Texto'],['pin','Punto']];
+const TOOLS=[['pen','Lápiz'],['line','Línea'],['arrow','Flecha'],['rect','Recuadro'],['ell','Círculo'],['dim','Cota'],['text','Texto'],['pin','Punto']];
 const COLORS=['#ff3b1f','#ffd400','#1f6bff','#19c26b','#ffffff','#111111'];
 const WIDTHS=[1,2,4];
 let tool='pen',color=COLORS[0],width=2;
@@ -403,10 +415,20 @@ function select(p){
  fit();pins();strip();btns();try{planInfo()}catch(e){}
 }
 function strip(){
- $('strip').innerHTML=photos.map((p,i)=>`<button class="th" data-i="${i}" aria-current="${p===cur}"><img src="${p.url}" alt=""><span>${esc(p.meta.tit||'Foto '+(i+1))}</span></button>`).join('');
+ $('strip').innerHTML=photos.map((p,i)=>`<button class="th" data-i="${i}" aria-current="${p===cur}"><span class="no">F${i+1}</span><img src="${p.url}" alt=""><span>${esc(p.meta.tit||'Foto '+(i+1))}</span></button>`).join('');
+ const ix=photos.indexOf(cur);$('fCount').textContent=`Fotos (${photos.length})`;$('fPos').textContent=ix<0?'—':`${ix+1} de ${photos.length}`;
+ $('fPrev').disabled=ix<=0;$('fNext').disabled=ix<0||ix>=photos.length-1;
+ const th=$('strip').querySelector('[aria-current=true]');if(th)th.scrollIntoView({block:'nearest',inline:'nearest'});
  try{updPdfBtn()}catch(e){}
 }
-$('strip').addEventListener('click',e=>{const b=e.target.closest('.th');if(b)select(photos[+b.dataset.i])});
+$('strip').addEventListener('click',e=>{const b=e.target.closest('.th');if(!b)return;if(b.id==='thAdd'){addMenu();return}select(photos[+b.dataset.i])});
+$('fAdd').onclick=()=>addMenu();
+$('fPrev').onclick=()=>{const i=photos.indexOf(cur);if(i>0)select(photos[i-1])};
+$('fNext').onclick=()=>{const i=photos.indexOf(cur);if(i>=0&&i<photos.length-1)select(photos[i+1])};
+function addMenu(){$('dlg').className='dlg';$('dlg').innerHTML=`<h3>Añadir fotos</h3><p class="meta">Puedes tener todas las fotos que necesites; cada una guarda sus dibujos y apuntes. Cambia de foto tocando su miniatura o con ◀ ▶.</p>
+ <div class="acts" style="justify-content:flex-start;flex-direction:column;align-items:stretch"><button class="btn pri" id="adCam">Tomar foto con la cámara</button><button class="btn" id="adGal">Elegir varias de la galería</button></div>
+ <div class="acts"><button class="btn" id="aNo">Cancelar</button></div>`;$('ov').classList.add('on');const c=()=>$('ov').classList.remove('on');
+ $('aNo').onclick=c;$('adCam').onclick=()=>{c();$('fCam').click()};$('adGal').onclick=()=>{c();$('fGal').click()}}
 [['nTit','tit'],['nUbi','ubi'],['nCat','cat'],['nObs','obs']].forEach(([id,k])=>$(id).addEventListener('input',()=>{if(!cur)return;cur.meta[k]=$(id).value;touch();if(k==='tit')strip()}));
 function pins(){
  const ps=cur?cur.ops.filter(o=>o.t==='pin'):[];
@@ -440,6 +462,7 @@ function op(g,p,o){
  const u=unit(p),lw=o.w*u;g.save();g.lineCap='round';g.lineJoin='round';g.strokeStyle=o.c;g.fillStyle=o.c;g.lineWidth=lw;
  const halo=(fn)=>{g.save();g.strokeStyle=lightC(o.c)?'#0009':'#fff9';g.lineWidth=lw+u*1.6;fn();g.stroke();g.restore();fn();g.stroke()};
  if(o.t==='pen'){halo(()=>{g.beginPath();o.pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y))})}
+ else if(o.t==='line'){halo(()=>{g.beginPath();g.moveTo(o.a[0],o.a[1]);g.lineTo(o.b[0],o.b[1])})}
  else if(o.t==='rect'){halo(()=>{g.beginPath();g.rect(Math.min(o.a[0],o.b[0]),Math.min(o.a[1],o.b[1]),Math.abs(o.b[0]-o.a[0]),Math.abs(o.b[1]-o.a[1]))})}
  else if(o.t==='ell'){halo(()=>{g.beginPath();g.ellipse((o.a[0]+o.b[0])/2,(o.a[1]+o.b[1])/2,Math.abs(o.b[0]-o.a[0])/2+.1,Math.abs(o.b[1]-o.a[1])/2+.1,0,0,7)})}
  else if(o.t==='arrow'||o.t==='dim'){
@@ -825,17 +848,19 @@ const pcv=$('pcv'),pg=pcv.getContext('2d');
 const PTOOLS=[['move','Mover',' <path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3"/>'],
  ['foto','Foto','<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
  ['nota','Nota','<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>'],
- ['cota','Cota','<path d="M3 12h18"/><path d="M3 8v8M21 8v8"/><path d="m6 14 2-4M16 14l2-4"/>']];
+ ['cota','Cota','<path d="M3 12h18"/><path d="M3 8v8M21 8v8"/><path d="m6 14 2-4M16 14l2-4"/>'],
+ ['linea','Línea','<path d="M4 20 20 4"/><circle cx="4" cy="20" r="2"/><circle cx="20" cy="4" r="2"/>']];
 const PACTS=[['pUndo','Deshacer','<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'],['pDel','Borrar plano','<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>']];
 const ic=x=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${x}</svg>`;
 $('ptools').innerHTML=PTOOLS.map(([k,n,i])=>`<button class="tool" data-pt="${k}" aria-pressed="${k===ptool}">${ic(i)}${n}</button>`).join('')+
  PACTS.map(([id,n,i])=>`<button class="tool act" id="${id}">${ic(i)}${n}</button>`).join('');
 const HINTS={move:'Arrastra para mover. Pellizca o toca dos veces para acercar. Toca una señal o cota para abrirla.',
  foto:'Toca el plano donde quieres la señal de foto.',nota:'Toca el plano donde quieres escribir una nota.',
- cota:'Toca el inicio y el final de la medida. Arrastra un extremo para ajustarla.',amb:'Toca las esquinas del ambiente en orden. Al terminar pulsa «Terminar».'};
+ cota:'Toca el inicio y el final de la medida. Arrastra un extremo para ajustarla.',
+ linea:'Toca el punto de inicio y luego los siguientes; las líneas se encadenan. Pulsa «Terminar línea» o toca dos veces el último punto.',amb:'Toca las esquinas del ambiente en orden. Al terminar pulsa «Terminar».'};
 function setPTool(t){
  if(t==='amb'&&plan&&!plan.ppm){toast('Primero calibra la escala con la herramienta «Escala»');t='escala'}
- ptool=t;scaleTmp=null;cotaA=null;if(t!=='amb')trace=null;else if(!trace)trace=[];
+ ptool=t;scaleTmp=null;cotaA=null;lineA=null;lnBtn();if(t!=='amb')trace=null;else if(!trace)trace=[];
  document.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===t));
  $('phint').textContent=plan?HINTS[t]:'';updTrace();pDraw();
 }
@@ -848,7 +873,7 @@ function plFill(){$('plSel').innerHTML=plans.length?plans.map(p=>`<option value=
 $('plSel').onchange=()=>plSel(plans.find(p=>p.id===$('plSel').value)||null);
 function plSel(p){
  plan=p;$('pempty').hidden=!!p;pcv.hidden=!p;$('ptools').hidden=$('pzoom').hidden=!p;$('plMore').disabled=!p;
- if(p){$('plSel').value=p.id;p.cotas=p.cotas||[];if(p._last==null)p._last=planState(p)}trace=null;HI.c=null;setPTool('move');pSize(true);markList();scaleInfo();undoBtn();
+ if(p){$('plSel').value=p.id;p.cotas=p.cotas||[];p.lines=p.lines||[];if(p._last==null)p._last=planState(p)}trace=null;HI.c=null;setPTool('move');pSize(true);markList();scaleInfo();undoBtn();
 }
 function scaleInfo(){$('pscale').textContent=!plan?'':(plan.ppm?`Escala del plano tomada de una cota: 1 m = ${f1(plan.ppm)} px. `:'Sin escala todavía: la primera cota que escribas fija la escala. ')+(plan.src?'':'Este plano se subió antes de la mejora de zoom: vuelve a subirlo para verlo nítido al acercar.')}
 function savePlan(){if(plan){const st=planState(plan);if(plan._last!=null&&plan._last!==st){(plan._undo=plan._undo||[]).push(plan._last);if(plan._undo.length>60)plan._undo.shift()}plan._last=st;dbPut('pl',plan)}markList();scaleInfo();pDraw();planInfo();undoBtn()}
@@ -902,6 +927,8 @@ function pDraw(){
   trace.forEach(([x,y],i)=>{const [a,b]=toS(x,y);i?pg.lineTo(a,b):pg.moveTo(a,b)});if(trace.length>2)pg.closePath();pg.fill();pg.stroke();pg.setLineDash([]);
   for(const [x,y] of trace){const [a,b]=toS(x,y);pg.beginPath();pg.arc(a,b,6,0,7);pg.fillStyle='#ff5a1f';pg.fill();pg.strokeStyle='#fff';pg.lineWidth=2;pg.stroke()}pg.restore()}
  if(scaleTmp){const [a,b]=toS(...scaleTmp);pg.beginPath();pg.arc(a,b,7,0,7);pg.fillStyle='#ffd400';pg.fill();pg.strokeStyle='#111';pg.lineWidth=2;pg.stroke()}
+ if(lineA){const [a,b]=toS(...lineA);if(cotaH){const q=cotaSnap(lineA,toP(...cotaH));drawLine(pg,toS,1,{a:lineA,b:q,c:lnStyle.c,w:lnStyle.w},true)}
+  pg.beginPath();pg.arc(a,b,7,0,7);pg.fillStyle=lnStyle.c;pg.fill();pg.strokeStyle='#fff';pg.lineWidth=2;pg.stroke()}
  if(cotaA){const [a,b]=toS(...cotaA);if(cotaH){const q=cotaSnap(cotaA,toP(...cotaH));drawCota(pg,toS,1,{a:cotaA,b:q,v:plan.ppm?Math.hypot(q[0]-cotaA[0],q[1]-cotaA[1])/plan.ppm:null},true)}
   pg.beginPath();pg.arc(a,b,7,0,7);pg.fillStyle=CCOL;pg.fill();pg.strokeStyle='#fff';pg.lineWidth=2;pg.stroke()}
  $('pzPct')&&($('pzPct').textContent=Math.round(PV.s*100/(Math.min(pcv.clientWidth/plan.w,pcv.clientHeight/plan.h)*0.96))+' %');
@@ -911,7 +938,7 @@ const CCOL='#d0021b';let cotaA=null,cotaH=null;
 const fmM=v=>(+v).toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 function cotaSnap(a,b){const dx=b[0]-a[0],dy=b[1]-a[1],ang=Math.abs(Math.atan2(dy,dx)*180/Math.PI);
  if(ang<4||ang>176)return[b[0],a[1]];if(Math.abs(ang-90)<4)return[a[0],b[1]];return b}
-function snapEnd(sx,sy){if(!plan||!plan.cotas)return null;for(const c of plan.cotas)for(const e of [c.a,c.b]){const [x,y]=toS(...e);if(Math.hypot(x-sx,y-sy)<14)return e.slice()}return null}
+function snapEnd(sx,sy){if(!plan)return null;for(const c of [...(plan.cotas||[]),...(plan.lines||[])])for(const e of [c.a,c.b]){const [x,y]=toS(...e);if(Math.hypot(x-sx,y-sy)<14)return e.slice()}return null}
 function drawCota(g,T,u,c,ghost){const [x1,y1]=T(...c.a),[x2,y2]=T(...c.b),L=Math.hypot(x2-x1,y2-y1);if(L<1)return;
  const ux=(x2-x1)/L,uy=(y2-y1)/L,nx=-uy,ny=ux;g.save();g.strokeStyle=CCOL;g.fillStyle=CCOL;g.lineWidth=1.6*u;g.globalAlpha=ghost?.7:1;
  g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);
@@ -939,13 +966,33 @@ async function cotaEdit(c){const r=await cotaDlg(c,false);if(!r)return;
  if(r==='del'){plan.cotas=plan.cotas.filter(x=>x!==c);savePlan();return}
  c.v=r.v;c.man=r.est==null||Math.abs(r.v-r.est)>0.005;if(r.scale){plan.ppm=Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/r.v;c.man=false;cotaRecalc(c)}savePlan()}
 function cotaRecalc(skip){if(!plan.ppm)return;for(const c of plan.cotas||[])if(c!==skip&&!c.man)c.v=+(Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/plan.ppm).toFixed(3)}
+/* ---------- líneas del levantamiento ---------- */
+let lineA=null;const LCOL={negro:'#111111',rojo:'#d0021b',azul:'#1f4fd1',verde:'#138a43'},LW={fina:1.5,media:3,gruesa:5};
+function drawLine(g,T,u,l,ghost){const [x1,y1]=T(...l.a),[x2,y2]=T(...l.b);g.save();g.lineCap='round';g.strokeStyle=l.c||'#111';g.globalAlpha=ghost?.6:1;g.lineWidth=(l.w||3)*u;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.restore()}
+function hitLine(sx,sy){if(!plan||!plan.lines)return null;for(let i=plan.lines.length-1;i>=0;i--){const l=plan.lines[i],[x1,y1]=toS(...l.a),[x2,y2]=toS(...l.b);
+  for(const e of ['a','b']){const [x,y]=toS(...l[e]);if(Math.hypot(x-sx,y-sy)<16)return{l,end:e}}
+  const L2=(x2-x1)**2+(y2-y1)**2;let t=L2?((sx-x1)*(x2-x1)+(sy-y1)*(y2-y1))/L2:0;t=Math.max(0,Math.min(1,t));
+  if(Math.hypot(x1+t*(x2-x1)-sx,y1+t*(y2-y1)-sy)<12)return{l,end:null}}return null}
+let lnStyle={c:'#111111',w:3};try{lnStyle={...lnStyle,...JSON.parse(localStorage.getItem('arqnotes-linea')||'{}')}}catch(e){}
+function lnBtn(){const b=$('lnEnd');if(b)b.hidden=!(ptool==='linea'&&lineA)}
+function lineEnd(){lineA=null;cotaH=null;lnBtn();if(plan){$('phint').textContent=HINTS.linea;pDraw()}}
+function lineEdit(l){const len=plan.ppm?Math.hypot(l.b[0]-l.a[0],l.b[1]-l.a[1])/plan.ppm:null;
+ $('dlg').className='dlg';$('dlg').innerHTML=`<h3>Línea</h3><p class="meta">${len!=null?'Largo según la escala: '+fmM(len)+' m':'Sin escala: dibuja una cota para conocer los largos.'}</p>
+ <label>Grosor</label><div class="acts" style="justify-content:flex-start">${Object.entries(LW).map(([n,w])=>`<button class="btn ${l.w===w?'pri':''}" data-lw="${w}">${n}</button>`).join('')}</div>
+ <label>Color</label><div class="acts" style="justify-content:flex-start">${Object.entries(LCOL).map(([n,c])=>`<button class="btn ${l.c===c?'pri':''}" data-lc="${c}"><i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${c};margin-right:6px;vertical-align:-2px"></i>${n}</button>`).join('')}</div>
+ <div class="acts"><button class="btn" id="lDel">Eliminar línea</button><button class="btn pri" id="aNo">Listo</button></div>`;
+ $('ov').classList.add('on');const c=()=>$('ov').classList.remove('on');$('aNo').onclick=c;
+ $('lDel').onclick=()=>{c();plan.lines=plan.lines.filter(x=>x!==l);savePlan()};
+ $('dlg').querySelectorAll('[data-lw]').forEach(b=>b.onclick=()=>{l.w=+b.dataset.lw;lnStyle.w=l.w;try{localStorage.setItem('arqnotes-linea',JSON.stringify(lnStyle))}catch(e){}savePlan();lineEdit(l)});
+ $('dlg').querySelectorAll('[data-lc]').forEach(b=>b.onclick=()=>{l.c=b.dataset.lc;lnStyle.c=l.c;try{localStorage.setItem('arqnotes-linea',JSON.stringify(lnStyle))}catch(e){}savePlan();lineEdit(l)})}
 /* deshacer: guarda el estado anterior de cada cambio del plano */
-const planState=P=>JSON.stringify({markers:P.markers,cotas:P.cotas||[],ppm:P.ppm||0});
+const planState=P=>JSON.stringify({markers:P.markers,cotas:P.cotas||[],lines:P.lines||[],ppm:P.ppm||0});
 function pUndo(){if(!plan||!plan._undo||!plan._undo.length){toast('No hay nada que deshacer');return}
- const st=JSON.parse(plan._undo.pop());plan.markers=st.markers;plan.cotas=st.cotas;plan.ppm=st.ppm;plan._last=planState(plan);dbPut('pl',plan);markList();scaleInfo();pDraw();planInfo();undoBtn()}
+ const st=JSON.parse(plan._undo.pop());plan.markers=st.markers;plan.cotas=st.cotas;plan.lines=st.lines||[];plan.ppm=st.ppm;plan._last=planState(plan);dbPut('pl',plan);markList();scaleInfo();pDraw();planInfo();undoBtn()}
 function undoBtn(){const b=$('pUndo');if(b)b.disabled=!plan||!plan._undo||!plan._undo.length}
 /* dibuja ambientes y señales; T convierte coordenadas del plano a la superficie de dibujo; u es el tamaño base */
 function drawOverlay(g,T,u,P){
+ for(const l of P.lines||[])drawLine(g,T,u,l);
  for(const c of P.cotas||[])drawCota(g,T,u,c);
  for(const a of ambs){if(a.planId!==P.id||!a.ppx)continue;
   g.save();g.beginPath();a.ppx.forEach(([x,y],i)=>{const [p,q]=T(x,y);i?g.lineTo(p,q):g.moveTo(p,q)});g.closePath();
@@ -962,15 +1009,16 @@ function hitMarker(sx,sy){if(!plan)return null;for(let i=plan.markers.length-1;i
 const ptrs=new Map();let gest=null;
 function rel(e){const r=pcv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
 pcv.addEventListener('pointerdown',e=>{if(!plan)return;e.preventDefault();pcv.setPointerCapture(e.pointerId);const p=rel(e);ptrs.set(e.pointerId,p);
- cancelAnimationFrame(animR);if(ptrs.size===1){gest={sx:p[0],sy:p[1],tx:PV.tx,ty:PV.ty,moved:false};dragM=null;if(ptool==='move'||ptool==='cota'){const m=ptool==='move'?hitMarker(p[0],p[1]):null;if(m)dragM=m;else{const h=hitCota(p[0],p[1]);if(h&&h.end)dragM={cota:h.c,end:h.end}}}}
+ cancelAnimationFrame(animR);if(ptrs.size===1){gest={sx:p[0],sy:p[1],tx:PV.tx,ty:PV.ty,moved:false};dragM=null;if(ptool==='move'||ptool==='cota'||ptool==='linea'){const m=ptool==='move'?hitMarker(p[0],p[1]):null;const hl=(ptool!=='cota'&&!lineA)?hitLine(p[0],p[1]):null;if(m)dragM=m;else if(hl&&hl.end)dragM={line:hl.l,end:hl.end};else{const h=hitCota(p[0],p[1]);if(h&&h.end)dragM={cota:h.c,end:h.end}}}}
  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];gest={pinch:true,d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],s:PV.s,tx:PV.tx,ty:PV.ty,moved:true};dragM=null}});
 pcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gest)return;const p=rel(e);ptrs.set(e.pointerId,p);
  if(gest.pinch){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   const s=zLim(gest.s*d/gest.d);PV.s=s;PV.tx=m[0]-(gest.m[0]-gest.tx)*s/gest.s;PV.ty=m[1]-(gest.m[1]-gest.ty)*s/gest.s;pDraw();return}
  const dx=p[0]-gest.sx,dy=p[1]-gest.sy;if(Math.hypot(dx,dy)>7)gest.moved=true;if(!gest.moved)return;
- if(dragM&&dragM.cota){const c=dragM.cota,o=dragM.end==='a'?c.b:c.a,q=snapEnd(p[0],p[1])||cotaSnap(o,toP(p[0],p[1]));c[dragM.end]=q;if(!c.man&&plan.ppm)c.v=+(Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/plan.ppm).toFixed(3)}
+ if(dragM&&dragM.line){const l=dragM.line,o=dragM.end==='a'?l.b:l.a;l[dragM.end]=snapEnd(p[0],p[1])||cotaSnap(o,toP(p[0],p[1]))}
+ else if(dragM&&dragM.cota){const c=dragM.cota,o=dragM.end==='a'?c.b:c.a,q=snapEnd(p[0],p[1])||cotaSnap(o,toP(p[0],p[1]));c[dragM.end]=q;if(!c.man&&plan.ppm)c.v=+(Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/plan.ppm).toFixed(3)}
  else if(dragM){const [x,y]=toP(p[0],p[1]);dragM.x=x;dragM.y=y}else{PV.tx=gest.tx+dx;PV.ty=gest.ty+dy}pDraw()});
-pcv.addEventListener('pointermove',e=>{if(ptrs.size||ptool!=='cota'||!cotaA||e.pointerType==='touch')return;cotaH=rel(e);pDraw()});
+pcv.addEventListener('pointermove',e=>{if(ptrs.size||e.pointerType==='touch')return;if((ptool==='cota'&&cotaA)||(ptool==='linea'&&lineA)){cotaH=rel(e);pDraw()}});
 const pEnd=e=>{if(!ptrs.has(e.pointerId))return;const p=rel(e);ptrs.delete(e.pointerId);
  if(gest&&gest.pinch&&ptrs.size===1){const q=[...ptrs.values()][0];gest={sx:q[0],sy:q[1],tx:PV.tx,ty:PV.ty,moved:true,after:true};dragM=null;return}
  if(gest&&!gest.pinch&&!gest.moved&&e.type==='pointerup')onTap(p[0],p[1]);
@@ -982,7 +1030,12 @@ let lastTap={t:0,x:0,y:0};
 async function onTap(sx,sy){
  const hit=hitMarker(sx,sy),[x,y]=toP(sx,sy),inside=x>=0&&y>=0&&x<=plan.w&&y<=plan.h;
  const now=performance.now(),dbl=now-lastTap.t<320&&Math.hypot(sx-lastTap.x,sy-lastTap.y)<30;lastTap={t:dbl?0:now,x:sx,y:sy};
- if(ptool==='move'){if(hit){openMarker(hit);return}const hc=hitCota(sx,sy);if(hc){cotaEdit(hc.c);return}if(dbl)zoomAnim(sx,sy,2.2);return}
+ if(ptool==='move'){if(hit){openMarker(hit);return}const hc=hitCota(sx,sy);if(hc){cotaEdit(hc.c);return}const hl=hitLine(sx,sy);if(hl){lineEdit(hl.l);return}if(dbl)zoomAnim(sx,sy,2.2);return}
+ if(ptool==='linea'){
+  if(!lineA){if(!inside)return;lineA=snapEnd(sx,sy)||[x,y];cotaH=null;lnBtn();$('phint').textContent='Toca el siguiente punto. Termina con «Terminar línea» o tocando dos veces.';pDraw();return}
+  const [ax,ay]=toS(...lineA);if(Math.hypot(sx-ax,sy-ay)<14){lineEnd();return}
+  const b=snapEnd(sx,sy)||cotaSnap(lineA,[x,y]);plan.lines=plan.lines||[];plan.lines.push({id:uid(),a:lineA,b,c:lnStyle.c,w:lnStyle.w});lineA=b;cotaH=null;savePlan();lnBtn();
+  if(dbl)lineEnd();return}
  if(ptool==='cota'){if(!inside&&!cotaA)return;
   if(!cotaA){const hc=hitCota(sx,sy);if(hc&&!hc.end){cotaEdit(hc.c);return}cotaA=snapEnd(sx,sy)||[x,y];cotaH=null;$('phint').textContent='Ahora toca el final de la medida.';pDraw();return}
   const b=snapEnd(sx,sy)||cotaSnap(cotaA,[x,y]),d=Math.hypot(b[0]-cotaA[0],b[1]-cotaA[1]);
@@ -1019,14 +1072,15 @@ $('ptOk').onclick=async()=>{
 function photoMarker(x,y){
  const list=photos.map((p,i)=>`<button class="pick" data-pid="${esc(p.id)}"><img src="${p.url}" alt=""><span>F${i+1} · ${esc(p.meta.tit||'Sin título')}</span></button>`).join('');
  $('dlg').className='dlg wide';
- $('dlg').innerHTML=`<h3>Foto en este punto</h3><p class="meta">Toma una foto nueva o vincula una del registro fotográfico.</p>
- <div class="acts" style="justify-content:flex-start"><button class="btn pri" id="mkCam">Tomar foto nueva</button><button class="btn" id="mkGal">Elegir de la galería</button></div>
- ${photos.length?`<label>Fotos del registro fotográfico</label><div class="picks">${list}</div>`:''}
+ $('dlg').innerHTML=`<h3>¿Qué foto va en este punto?</h3>
+ <div class="acts" style="justify-content:flex-start;flex-direction:column;align-items:stretch"><button class="btn pri" id="mkCam">Tomar una foto nueva</button><button class="btn" id="mkLink" ${photos.length?'':'disabled'}>Vincular una foto del Registro fotográfico${photos.length?' ('+photos.length+')':''}</button><button class="btn" id="mkGal">Elegir de la galería del celular</button></div>
+ <p class="meta">${photos.length?'La foto nueva también se guarda en el Registro fotográfico, con la ubicación del plano.':'Todavía no hay fotos en el Registro fotográfico. La foto que tomes se guardará allí.'}</p>
+ <div id="mkPicks" hidden><label>Toca la foto del Registro fotográfico</label><div class="picks">${list}</div></div>
  <div class="acts"><button class="btn" id="aNo">Cancelar</button></div>`;
  $('ov').classList.add('on');const close=()=>{$('ov').classList.remove('on');$('dlg').className='dlg'};
  const link=pid=>{plan.markers.push({id:uid(),k:'f',x,y,pid});savePlan()};
  const fresh=inp=>{onNewPhoto=p=>{if(!p.meta.ubi){p.meta.ubi='Plano: '+plan.name;store(p)}link(p.id)};close();$(inp).click()};
- $('mkCam').onclick=()=>fresh('fCam');$('mkGal').onclick=()=>fresh('fGal');$('aNo').onclick=close;
+ $('mkCam').onclick=()=>fresh('fCam');$('mkGal').onclick=()=>fresh('fGal');$('mkLink').onclick=()=>{$('mkPicks').hidden=false;$('mkPicks').scrollIntoView({block:'nearest'})};$('aNo').onclick=close;
  $('dlg').querySelectorAll('.pick').forEach(b=>b.onclick=()=>{link(b.dataset.pid);close()});
 }
 function openMarker(m){
