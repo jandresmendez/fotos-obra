@@ -1,7 +1,7 @@
 // ArqNotes: guarda la app en el teléfono para que abra sin internet.
 // Con internet carga siempre la versión más reciente; sin internet usa la copia guardada.
 // El lector de PDF (cdn.jsdelivr.net) se guarda la primera vez y luego se usa desde el teléfono.
-const CACHE = 'arqnotes-v5';
+const CACHE = 'arqnotes-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const CDN = 'cdn.jsdelivr.net';
 
