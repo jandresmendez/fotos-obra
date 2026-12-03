@@ -188,7 +188,7 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 </head>
 <body>
 <header>
- <h1>ArqNotes<small>Levantamiento, registro fotográfico y planos · informe en PDF</small></h1>
+ <h1>ArqNotes<small>Registro fotográfico y levantamiento · informe en PDF</small></h1>
  <div class="acts">
   <button class="btn pri" id="bCam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Tomar foto</span></button>
   <button class="btn" id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg><span>Galería</span></button>
@@ -200,9 +200,8 @@ details ul,details ol{padding-left:20px;font-size:14px;margin:4px 0 0;display:gr
 </header>
 
 <nav class="tabs" role="tablist">
- <button class="tab" role="tab" data-tab="tLev" aria-selected="true">Levantamiento y notas</button>
- <button class="tab" role="tab" data-tab="tPla" aria-selected="false">Registro fotográfico y anotaciones</button>
- <button class="tab" role="tab" data-tab="tDoc" aria-selected="false">Planos</button>
+ <button class="tab" role="tab" data-tab="tLev" aria-selected="true">Registro fotográfico</button>
+ <button class="tab" role="tab" data-tab="tPla" aria-selected="false">Levantamiento</button>
 </nav>
 <div class="pane" id="tLev">
 <main>
@@ -800,7 +799,7 @@ const f3=n=>(+n).toLocaleString('es-EC',{minimumFractionDigits:3,maximumFraction
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0};
 let onNewPhoto=null;
 function showTab(id){
- if(!['tLev','tPla','tDoc'].includes(id))id='tLev';
+ if(!['tLev','tPla'].includes(id))id='tLev';
  for(const t of ['tLev','tPla','tMat','tMue','tDoc']){$(t).hidden=t!==id;const b=document.querySelector(`[data-tab="${t}"]`);b&&b.setAttribute('aria-selected',t===id)}
  try{localStorage.setItem('arqnotes-tab',id)}catch(e){}
  if(id==='tLev')fit();if(id==='tPla'){pSize();}if(id==='tDoc')dcRender();
@@ -864,7 +863,7 @@ function pSize(force){
 function fitView(){if(!plan)return;const W=pcv.clientWidth,H=pcv.clientHeight;const s=Math.min(W/plan.w,H/plan.h)*0.96;PV={s,tx:(W-plan.w*s)/2,ty:(H-plan.h*s)/2}}
 const toS=(x,y)=>[x*PV.s+PV.tx,y*PV.s+PV.ty],toP=(x,y)=>[(x-PV.tx)/PV.s,(y-PV.ty)/PV.s];
 /* límites de zoom: desde ver el plano entero con margen hasta 1 px del plano = 30 px de pantalla */
-function zLim(s){const f=plan?Math.min(pcv.clientWidth/plan.w,pcv.clientHeight/plan.h):1;return Math.max(f*0.5,Math.min(Math.max(30,f*4),s))}
+function zLim(s){const f=plan?Math.min(pcv.clientWidth/plan.w,pcv.clientHeight/plan.h):1;return Math.max(f*0.5,Math.min(Math.max(8,f*4),s))}
 function zoomAt(sx,sy,k){const s=zLim(PV.s*k);k=s/PV.s;PV.tx=sx-(sx-PV.tx)*k;PV.ty=sy-(sy-PV.ty)*k;PV.s=s;pDraw()}
 let animR=0;
 function animTo(s,tx,ty){cancelAnimationFrame(animR);const a={...PV},t0=performance.now(),D=220;
@@ -874,20 +873,21 @@ function zoomAnim(sx,sy,k){const s=zLim(PV.s*k),r=s/PV.s;animTo(s,sx-(sx-PV.tx)*
 /* nitidez al acercar: se vuelve a dibujar el PDF original solo en la zona visible */
 let HI={c:null,pid:null,s:0,tx:0,ty:0,w:0,task:null,t:0};
 function hiWant(){const dpr=window.devicePixelRatio||1;return plan&&plan.src&&PV.s*dpr>1.05}
-function hiSched(){clearTimeout(HI.t);if(!hiWant())return;if(HI.pid===plan.id&&HI.s===PV.s&&HI.tx===PV.tx&&HI.ty===PV.ty&&HI.w===pcv.width)return;HI.t=setTimeout(hiRender,180)}
+function hiSched(){clearTimeout(HI.t);if(!hiWant())return;if(HI.pid===plan.id&&HI.ks===PV.s&&HI.ktx===PV.tx&&HI.kty===PV.ty&&HI.w===pcv.width)return;HI.t=setTimeout(hiRender,180)}
 async function hiRender(){
- const P=plan;if(!P||!P.src)return;const s=PV.s,tx=PV.tx,ty=PV.ty,dpr=window.devicePixelRatio||1,W=pcv.width,H=pcv.height;
+ const P=plan;if(!P||!P.src)return;const s=PV.s,tx=PV.tx,ty=PV.ty,dpr=window.devicePixelRatio||1,W=pcv.width,H=pcv.height;let rs=s,rtx=tx,rty=ty;
  try{const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   if(P.src.kind==='img'){if(!P._orig){P._orig=await loadImg(URL.createObjectURL(P.src.blob))}
    g.setTransform(dpr*s,0,0,dpr*s,dpr*tx,dpr*ty);g.imageSmoothingQuality='high';g.drawImage(P._orig,0,0,P.w,P.h)}
   else{if(!P._doc)P._doc=getPdfjs().then(async lib=>lib.getDocument({data:new Uint8Array(await P.src.blob.arrayBuffer())}).promise);
    const doc=await P._doc,page=await doc.getPage(P.src.page);
    if(plan!==P||PV.s!==s||PV.tx!==tx||PV.ty!==ty)return;
-   const vp=page.getViewport({scale:P.src.sc*s*dpr,offsetX:dpr*tx,offsetY:dpr*ty});
-   g.fillStyle='#fff';g.fillRect(dpr*tx,dpr*ty,P.w*s*dpr,P.h*s*dpr);
+   const cap=Math.min(s,9000/(Math.max(P.w,P.h)*dpr));if(cap<s){rs=cap;rtx=tx*cap/s;rty=ty*cap/s;c.width=Math.max(1,Math.ceil(W*cap/s));c.height=Math.max(1,Math.ceil(H*cap/s))}
+   const vp=page.getViewport({scale:P.src.sc*rs*dpr,offsetX:dpr*rtx,offsetY:dpr*rty});
+   g.fillStyle='#fff';g.fillRect(dpr*rtx,dpr*rty,P.w*rs*dpr,P.h*rs*dpr);
    if(HI.task)try{HI.task.cancel()}catch(e){}
-   HI.task=page.render({canvasContext:g,canvas:c,viewport:vp});await HI.task.promise;HI.task=null}
-  if(plan!==P)return;HI={...HI,c,pid:P.id,s,tx,ty,w:W};pDraw()}catch(e){HI.task=null}
+   const tk=page.render({canvasContext:g,canvas:c,viewport:vp});HI.task=tk;try{await tk.promise}finally{if(HI.task===tk)HI.task=null}}
+  if(plan!==P)return;HI={...HI,c,pid:P.id,s:rs,tx:rtx,ty:rty,w:W,ks:s,ktx:tx,kty:ty};pDraw()}catch(e){HI.task=null}
 }
 function photoNo(pid){const i=photos.findIndex(p=>p.id===pid);return i<0?'?':i+1}
 function markLabel(m){return m.k==='f'?'F'+photoNo(m.pid):'N'+m.n}
@@ -965,13 +965,14 @@ pcv.addEventListener('pointerdown',e=>{if(!plan)return;e.preventDefault();pcv.se
  cancelAnimationFrame(animR);if(ptrs.size===1){gest={sx:p[0],sy:p[1],tx:PV.tx,ty:PV.ty,moved:false};dragM=null;if(ptool==='move'||ptool==='cota'){const m=ptool==='move'?hitMarker(p[0],p[1]):null;if(m)dragM=m;else{const h=hitCota(p[0],p[1]);if(h&&h.end)dragM={cota:h.c,end:h.end}}}}
  else if(ptrs.size===2){const [a,b]=[...ptrs.values()];gest={pinch:true,d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2],s:PV.s,tx:PV.tx,ty:PV.ty,moved:true};dragM=null}});
 pcv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)||!gest)return;const p=rel(e);ptrs.set(e.pointerId,p);
- if(gest.pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ if(gest.pinch){if(ptrs.size<2)return;const [a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
   const s=zLim(gest.s*d/gest.d);PV.s=s;PV.tx=m[0]-(gest.m[0]-gest.tx)*s/gest.s;PV.ty=m[1]-(gest.m[1]-gest.ty)*s/gest.s;pDraw();return}
  const dx=p[0]-gest.sx,dy=p[1]-gest.sy;if(Math.hypot(dx,dy)>7)gest.moved=true;if(!gest.moved)return;
  if(dragM&&dragM.cota){const c=dragM.cota,o=dragM.end==='a'?c.b:c.a,q=snapEnd(p[0],p[1])||cotaSnap(o,toP(p[0],p[1]));c[dragM.end]=q;if(!c.man&&plan.ppm)c.v=+(Math.hypot(c.b[0]-c.a[0],c.b[1]-c.a[1])/plan.ppm).toFixed(3)}
  else if(dragM){const [x,y]=toP(p[0],p[1]);dragM.x=x;dragM.y=y}else{PV.tx=gest.tx+dx;PV.ty=gest.ty+dy}pDraw()});
 pcv.addEventListener('pointermove',e=>{if(ptrs.size||ptool!=='cota'||!cotaA||e.pointerType==='touch')return;cotaH=rel(e);pDraw()});
 const pEnd=e=>{if(!ptrs.has(e.pointerId))return;const p=rel(e);ptrs.delete(e.pointerId);
+ if(gest&&gest.pinch&&ptrs.size===1){const q=[...ptrs.values()][0];gest={sx:q[0],sy:q[1],tx:PV.tx,ty:PV.ty,moved:true,after:true};dragM=null;return}
  if(gest&&!gest.pinch&&!gest.moved&&e.type==='pointerup')onTap(p[0],p[1]);
  if(dragM&&gest&&gest.moved)savePlan();
  if(ptrs.size===0){gest=null;dragM=null}};
@@ -1018,9 +1019,9 @@ $('ptOk').onclick=async()=>{
 function photoMarker(x,y){
  const list=photos.map((p,i)=>`<button class="pick" data-pid="${esc(p.id)}"><img src="${p.url}" alt=""><span>F${i+1} · ${esc(p.meta.tit||'Sin título')}</span></button>`).join('');
  $('dlg').className='dlg wide';
- $('dlg').innerHTML=`<h3>Foto en este punto</h3><p class="meta">Toma una foto nueva o vincula una del levantamiento.</p>
+ $('dlg').innerHTML=`<h3>Foto en este punto</h3><p class="meta">Toma una foto nueva o vincula una del registro fotográfico.</p>
  <div class="acts" style="justify-content:flex-start"><button class="btn pri" id="mkCam">Tomar foto nueva</button><button class="btn" id="mkGal">Elegir de la galería</button></div>
- ${photos.length?`<label>Fotos del levantamiento</label><div class="picks">${list}</div>`:''}
+ ${photos.length?`<label>Fotos del registro fotográfico</label><div class="picks">${list}</div>`:''}
  <div class="acts"><button class="btn" id="aNo">Cancelar</button></div>`;
  $('ov').classList.add('on');const close=()=>{$('ov').classList.remove('on');$('dlg').className='dlg'};
  const link=pid=>{plan.markers.push({id:uid(),k:'f',x,y,pid});savePlan()};
@@ -1094,7 +1095,7 @@ async function importPdf(f){
   await addPlan(base+(pages.length>1||doc.numPages>1?' · pág. '+k:''),b,c.width,c.height,{kind:'pdf',blob:srcBlob,page:k,sc})}
  busy(null);toast(pages.length>1?`${pages.length} planos agregados`:'Plano agregado');
 }
-async function delPlan(){if(!plan)return;const ok=await new Promise(r=>{$('dlg').className='dlg';$('dlg').innerHTML=`<h3>¿Eliminar el plano «${esc(plan.name)}»?</h3><p class="meta">Se borran sus señales, notas y cotas. Las fotos se quedan en el levantamiento. Esto no se puede deshacer.</p><div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Eliminar</button></div>`;$('ov').classList.add('on');$('aNo').onclick=()=>{$('ov').classList.remove('on');r(false)};$('aOk').onclick=()=>{$('ov').classList.remove('on');r(true)}});
+async function delPlan(){if(!plan)return;const ok=await new Promise(r=>{$('dlg').className='dlg';$('dlg').innerHTML=`<h3>¿Eliminar el plano «${esc(plan.name)}»?</h3><p class="meta">Se borran sus señales, notas y cotas. Las fotos se quedan en el registro fotográfico. Esto no se puede deshacer.</p><div class="acts"><button class="btn" id="aNo">Cancelar</button><button class="btn pri" id="aOk">Eliminar</button></div>`;$('ov').classList.add('on');$('aNo').onclick=()=>{$('ov').classList.remove('on');r(false)};$('aOk').onclick=()=>{$('ov').classList.remove('on');r(true)}});
  if(!ok)return;dbDel('pl',plan.id);plans=plans.filter(p=>p!==plan);plFill();plSel(plans[plans.length-1]||null);updPdfBtn();planInfo()}
 async function renPlan(){if(!plan)return;const s=await ask('Nombre del plano','Ej. Planta baja',plan.name,false);if(s){plan.name=s;plFill();savePlan()}}
 $('plMore').onclick=()=>{if(!plan)return;$('dlg').className='dlg';$('dlg').innerHTML=`<h3>${esc(plan.name)}</h3><p class="meta">${plan.markers.length} señales · ${(plan.cotas||[]).length} cotas · ${plan.ppm?'con escala':'sin escala'}</p><div class="acts" style="justify-content:flex-start"><button class="btn" id="mRen">Renombrar</button><button class="btn" id="mScl">Agregar cota</button><button class="btn" id="mDel">Eliminar plano</button></div><div class="acts"><button class="btn pri" id="aNo">Cerrar</button></div>`;
